@@ -215,6 +215,17 @@
   </ul>
   <div class="box tip"><span class="h">Mẹo</span>Đăng ký đúng họ tên như trong danh mục NV xuất: khi thêm phiếu, phần mềm tự điền tên bạn vào ô NV xuất (chương 3).</div>
 
+  <h3>Một tài khoản chỉ đăng nhập một máy</h3>
+  <figure class="w55"><img src="hinh/v2/23-dang-nhap-noi-khac.jpg" alt="Thông báo đã đăng nhập ở nơi khác"></figure>
+  <p>Hộp thông báo hiện ở <b>máy đăng nhập trước</b> khi có người đăng nhập cùng tài khoản ở máy khác.</p>
+  <ul>
+    <li>Mỗi tài khoản chỉ dùng được trên <b>một máy</b> tại một thời điểm. Ai đăng nhập <b>sau</b> sẽ vào được; máy đăng nhập <b>trước</b> bị đăng xuất.</li>
+    <li>Máy bị đăng xuất sẽ thấy thông báo <b>“Tài khoản đã đăng nhập ở nơi khác”</b> và đếm ngược <b>10 giây</b>. Bấm <span class="btn red">Đăng xuất ngay</span> để thoát luôn. Hết giờ, phần mềm tự đưa về trang đăng nhập.</li>
+    <li>Nếu máy đó đang tắt hoặc mất mạng lúc bị đăng xuất, lần mở lại sẽ thấy cùng thông báo rồi bị đăng xuất.</li>
+    <li>“Một máy” tính theo <b>trình duyệt</b>: nhiều tab trong cùng một trình duyệt vẫn dùng chung được. Chrome và cửa sổ ẩn danh, hoặc điện thoại và máy tính, được tính là hai máy khác nhau.</li>
+  </ul>
+  <div class="box warn"><span class="h">Lưu ý</span>Không dùng chung một tài khoản cho nhiều người ở nhiều máy — mọi người sẽ đăng xuất lẫn nhau, và phiếu / dòng đang nhập dở ở máy bị đăng xuất có thể mất nếu chưa bấm Lưu. Mỗi người nên có tài khoản riêng (nhờ Admin tạo, chương 12).</div>
+
   <h3>Ba vai trò</h3>
   <table>
     <thead><tr><th>Thao tác</th><th class="c" style="width:16%">Chỉ xem</th><th class="c" style="width:19%">Người dùng</th><th class="c" style="width:17%">Admin</th></tr></thead>
@@ -224,7 +235,8 @@
     <tr><td>Sửa sau 24 giờ</td><td class="c no">—</td><td class="c">Sau khi Admin duyệt</td><td class="c yes">✓</td></tr>
     <tr><td>Danh mục</td><td class="c no">—</td><td class="c">Thêm</td><td class="c">Thêm, sửa, xóa</td></tr>
     <tr><td>Duyệt yêu cầu sửa</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
-    <tr><td>Quản lý tài khoản, đồng bộ lại Google Sheet</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Quản lý tài khoản</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Đồng bộ lại Google Sheet</td><td class="c no">—</td><td class="c no">—</td><td class="c">chỉ <code>bao.lt</code></td></tr>
   </table>
   <p><b>Chỉ xem</b> dành cho người chỉ cần tra cứu, xem báo cáo và in. Tài khoản này không có nút thêm phiếu, thêm dòng hay yêu cầu sửa. Cần đổi vai trò thì nhờ Admin.</p>
 </section>
@@ -645,6 +657,7 @@
     <tr><td>Không bấm được Sửa / Xóa</td><td>Đã quá 24 giờ hoặc không phải phiếu của bạn → gửi Yêu cầu sửa. Nếu thanh đỏ đang hiện: điền đủ các mục thiếu trước.</td></tr>
     <tr><td>Không thấy nút Thêm phiếu / Thêm dòng</td><td>Tài khoản của bạn là <b>Chỉ xem</b>. Nhờ Admin đổi sang Người dùng nếu cần nhập.</td></tr>
     <tr><td>Số liệu Báo cáo khác số bạn nhớ</td><td>Báo cáo lấy từ Bảng kiểm theo ngày xuất, làm tròn đến tấn. Kiểm tra lại năm / tháng / khoảng ngày đang chọn.</td></tr>
+    <tr><td>Bị báo “Tài khoản đã đăng nhập ở nơi khác”</td><td>Có người vừa đăng nhập cùng tài khoản ở máy khác (mỗi tài khoản chỉ dùng một máy). Nếu không phải bạn thì <b>đổi mật khẩu</b> bằng cách nhờ Admin đặt lại mật khẩu (chương 12).</td></tr>
     <tr><td>Google Sheet chưa thấy dữ liệu mới</td><td>Tải lại Google Sheet. Vẫn thiếu thì nhờ tài khoản <code>bao.lt</code> bấm <span class="btn">Đồng bộ Google Sheet</span>.</td></tr>
     <tr><td>Báo “còn phiếu/dòng quá 24 giờ chưa điền đủ”</td><td>Mở các mục trong thanh đỏ đầu trang, điền đủ ô còn thiếu.</td></tr>
     <tr><td>Dòng nhập tự biến mất</td><td>Hết 5 phút giữ số mà chưa lưu. Bấm Thêm phiếu lại; nên lưu sớm rồi bổ sung sau.</td></tr>
