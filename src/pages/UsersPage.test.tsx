@@ -13,7 +13,7 @@ users.push({ id: 'p1', username: 'duc.nv', full_name: 'Nguyễn Văn Đức', ro
 Object.assign(users[1], { approved_by_name: 'Quản Trị', approved_at: '2026-10-30T07:05:00Z' })
 Object.assign(users[2], { created_by_name: 'Bão Root' })
 const invoke = vi.fn()
-const me = { id: 'a1', role: 'admin', is_active: true }
+const me: { id: string; role: string; is_active: boolean; username?: string } = { id: 'a1', role: 'admin', is_active: true }
 // profiles.select('id, avatar_path') (useAvatarPaths): chỉ bao.lt có ảnh
 const avatarQuery = { select: () => avatarQuery, not: () => avatarQuery, limit: () => Promise.resolve({ data: [{ id: 'u1', avatar_path: 'u1/1700000000000.webp' }], error: null }) }
 vi.mock('../lib/supabase', () => ({ supabase: { functions: { invoke: (n: string, o: unknown) => invoke(n, o) }, from: () => avatarQuery } }))
@@ -25,7 +25,7 @@ import { ToastProvider } from '../components/ui/Toast'
 const body = (action: string) => invoke.mock.calls.filter((c) => (c[1] as { body: { action: string } }).body.action === action).map((c) => (c[1] as { body: unknown }).body)
 
 beforeAll(() => { HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', '') } })
-afterEach(() => { cleanup(); invoke.mockReset(); Object.assign(me, { id: 'a1', role: 'admin' }) })
+afterEach(() => { cleanup(); invoke.mockReset(); Object.assign(me, { id: 'a1', role: 'admin', username: undefined }) })
 const asRoot = () => Object.assign(me, { id: 'r1', role: 'root' })
 const off = (id: string) => (screen.getByTestId(id) as HTMLButtonElement).disabled
 
@@ -226,6 +226,23 @@ describe('UsersPage', () => {
     expect(screen.getByTestId('user-row-duc.nv')).toBeTruthy()
     await userEvent.click(screen.getByTestId('filter-all'))
     expect(screen.getByTestId('user-row-bao.lt')).toBeTruthy()
+  })
+
+  it('nút "Đồng bộ Google Sheet": chỉ root hoặc tài khoản bao.lt thấy; admin khác không', async () => {
+    setup()
+    await screen.findByTestId('user-table')
+    expect(screen.queryByTestId('sheet-sync')).toBeNull() // admin thường
+    cleanup()
+    Object.assign(me, { username: 'bao.lt' })
+    setup()
+    await screen.findByTestId('user-table')
+    expect(screen.getByTestId('sheet-sync')).toBeTruthy() // admin có tên đăng nhập bao.lt
+    cleanup()
+    Object.assign(me, { username: 'khac' })
+    asRoot()
+    setup()
+    await screen.findByTestId('user-table')
+    expect(screen.getByTestId('sheet-sync')).toBeTruthy() // root
   })
 
   it('lỗi tải danh sách → thông báo + nút Thử lại', async () => {

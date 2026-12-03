@@ -1,6 +1,6 @@
 // Edge Function sheets-sync: đồng bộ phiếu thống kê / dòng bảng kiểm từ hệ thống sang Google Sheet (một chiều): thêm, sửa, xóa đều cập nhật theo.
 // POST {}                              → xử lý hàng đợi sheet_outbox (migration 000035); gọi sau mỗi lần lưu/xóa.
-// POST { action:'full_sync', tbl, after } → (admin) đồng bộ lại toàn bộ một bảng theo từng lượt; lượt đầu after=null xóa tab rồi ghi lại.
+// POST { action:'full_sync', tbl, after } → (root hoặc bao.lt) đồng bộ lại toàn bộ một bảng theo từng lượt; lượt đầu after=null xóa tab rồi ghi lại.
 // Mỗi dòng trong Sheet có cột A = id; sửa/xóa tìm dòng theo id. Chưa cấu hình Google (thiếu secret) → không lấy hàng đợi, trả { configured:false }.
 // Secret: GOOGLE_SERVICE_ACCOUNT_JSON (khóa tài khoản dịch vụ, nguyên file JSON), GOOGLE_SHEET_ID,
 //         tùy chọn GOOGLE_SHEET_TAB_PLANS (mặc định "Phiếu thống kê"), GOOGLE_SHEET_TAB_DETAILS (mặc định "Bảng kiểm").
@@ -24,6 +24,7 @@ const RETRIES = 2
 const FULL_PAGE = 1500 // dòng mỗi trang khi đồng bộ lại toàn bộ
 const FULL_BUDGET_MS = 80_000 // một lượt full_sync chạy tối đa ~80 giây rồi trả next_after để gọi tiếp
 const LOCK_SECONDS = 120
+const FULL_SYNC_USERNAME = 'bao.lt' // ngoài root, chỉ tài khoản này được full_sync (cùng giá trị SHEET_SYNC_USERNAME ở src/lib/sheetSync.ts)
 
 const b64url = (data: ArrayBuffer | string) => {
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data)
@@ -113,13 +114,13 @@ async function handle(req: Request): Promise<Response> {
   if (meErr || !me.user) return json({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn' }, 401)
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } })
-  const { data: profile } = await admin.from('profiles').select('role, is_active').eq('id', me.user.id).maybeSingle()
+  const { data: profile } = await admin.from('profiles').select('role, is_active, username').eq('id', me.user.id).maybeSingle()
   if (!profile?.is_active || profile.role === 'viewer') return json({ error: 'Bạn không có quyền thực hiện thao tác này' }, 403)
 
   let body: { action?: string; tbl?: string; after?: number | null } = {}
   try { body = await req.json() } catch { /* body rỗng = xử lý hàng đợi */ }
   const full = body.action === 'full_sync'
-  if (full && profile.role !== 'admin' && profile.role !== 'root') return json({ error: 'Chỉ admin được đồng bộ lại toàn bộ' }, 403)
+  if (full && profile.role !== 'root' && profile.username !== FULL_SYNC_USERNAME) return json({ error: 'Bạn không có quyền đồng bộ lại toàn bộ' }, 403)
 
   const saJson = Deno.env.get('GOOGLE_SERVICE_ACCOUNT_JSON')
   const sheetId = Deno.env.get('GOOGLE_SHEET_ID')

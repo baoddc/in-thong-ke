@@ -1,5 +1,8 @@
 import { supabase } from './supabase'
 
+/** Ngoài vai trò root, chỉ tài khoản này được đồng bộ lại toàn bộ lên Google Sheet (ẩn nút ở giao diện; Edge Function sheets-sync kiểm lại ở máy chủ, giữ hai nơi cùng giá trị). */
+export const SHEET_SYNC_USERNAME = 'bao.lt'
+
 /**
  * Đồng bộ phiếu / dòng bảng kiểm sang Google Sheet (Edge Function sheets-sync lấy hàng đợi ở database).
  * Gọi sau khi lưu, sửa hoặc xóa thành công, không chờ kết quả và không bao giờ làm hỏng thao tác chính: lỗi (hoặc chưa cấu hình Google)

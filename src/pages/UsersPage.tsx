@@ -3,7 +3,7 @@ import { formatDateTime } from '../lib/format'
 import { ROLE_LABEL, userActions, type Role } from '../lib/auth'
 import { callAdmin, countPending, messageOf, useAdminUsers, type AdminUser } from '../lib/useAdminUsers'
 import { useProfile } from '../lib/useProfile'
-import { fullSyncSheet } from '../lib/sheetSync'
+import { fullSyncSheet, SHEET_SYNC_USERNAME } from '../lib/sheetSync'
 import { useAvatarPaths } from '../lib/useAvatarPaths'
 import { CreateUserModal, CredentialsDialog, EditUserModal, ResetPasswordModal } from '../components/UserModals'
 import AvatarDialog from '../components/AvatarDialog'
@@ -43,6 +43,7 @@ function origin(u: AdminUser): string {
 export default function UsersPage() {
   const toast = useToast()
   const { profile, isRoot } = useProfile()
+  const canSheet = isRoot || profile?.username === SHEET_SYNC_USERNAME
   const { users, loading, error, reload } = useAdminUsers()
   const { paths: avatars, reload: reloadAvatars } = useAvatarPaths()
   const [dialog, setDialog] = useState<Dialog | null>(null)
@@ -158,7 +159,7 @@ export default function UsersPage() {
   return (
     <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       <PageHeader title="Quản lý người dùng" description="Tạo tài khoản, duyệt đăng ký, đổi vai trò, khóa/mở khóa, đặt lại mật khẩu">
-        <Button size="sm" onClick={() => setDialog({ kind: 'sheet', busy: false, written: 0 })} title="Ghi lại toàn bộ phiếu và bảng kiểm lên Google Sheet" data-testid="sheet-sync">Đồng bộ Google Sheet</Button>
+        {canSheet && <Button size="sm" onClick={() => setDialog({ kind: 'sheet', busy: false, written: 0 })} title="Ghi lại toàn bộ phiếu và bảng kiểm lên Google Sheet" data-testid="sheet-sync">Đồng bộ Google Sheet</Button>}
         <Button variant="primary" size="sm" icon="plus" onClick={() => setDialog({ kind: 'create' })} data-testid="add-user">Thêm người dùng</Button>
       </PageHeader>
 
