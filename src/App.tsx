@@ -1,4 +1,5 @@
 import LoadingScreen from './components/ui/LoadingScreen'
+import SessionGuard from './components/SessionGuard'
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
@@ -292,5 +293,5 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
-  return session ? <ProfileProvider userId={session.user.id}>{routes}</ProfileProvider> : routes
+  return session ? <ProfileProvider userId={session.user.id}>{routes}<SessionGuard userId={session.user.id} /></ProfileProvider> : routes
 }

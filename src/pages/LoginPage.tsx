@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { toLoginEmail } from '../lib/auth'
+import { markFreshLogin } from '../lib/singleSession'
 import Button from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Input'
 
@@ -26,9 +27,10 @@ export default function LoginPage() {
     if (busy) return
     setBusy(true)
     setError('')
+    markFreshLogin(true) // SessionGuard giành phiên ngay sau khi đăng nhập (đá máy đang dùng tài khoản này)
     const { error } = await supabase.auth.signInWithPassword({ email: toLoginEmail(email), password })
     setBusy(false)
-    if (error) setError(loginErrorMessage(error))
+    if (error) { markFreshLogin(false); setError(loginErrorMessage(error)) }
   }
 
   return (

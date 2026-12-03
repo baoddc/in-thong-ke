@@ -189,6 +189,13 @@ export type Database = {
         }
         Relationships: []
       }
+      // Một tài khoản một máy (migration 000037): chỉ đọc dòng của mình; ghi qua claim_session.
+      user_sessions: {
+        Row: { user_id: string; device_id: string; updated_at: string }
+        Insert: { user_id: string; device_id: string; updated_at?: string }
+        Update: { user_id?: string; device_id?: string; updated_at?: string }
+        Relationships: []
+      }
       // T-085: nhật ký thao tác của admin — chỉ root đọc; app không ghi (trigger/RPC phía DB ghi).
       audit_log: {
         Row: {
@@ -576,6 +583,7 @@ export type Database = {
     }
     Functions: {
       restore_audit: { Args: { p_id: number }; Returns: string } // T-086: chỉ root
+      claim_session: { Args: { p_device: string }; Returns: undefined } // migration 000037
       create_transport_plan: {
         Args: {
           p_export_date: string | null
