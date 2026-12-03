@@ -1,0 +1,16 @@
+{
+  "name": "In thống kê — Kho An Hạ",
+  "short_name": "In thống kê",
+  "description": "Nhập phiếu thống kê, bảng kiểm và in thống kê vận chuyển cho Kho An Hạ",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#C8102E",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

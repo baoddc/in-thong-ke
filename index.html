@@ -5,10 +5,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#C8102E" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="In thống kê" />
   <meta name="author" content="Mr.Storm" />
   <meta name="copyright" content="© 2026 Mr.Storm. MIT License" />
   <!-- In thống kê — Kho An Hạ. Developed by Mr.Storm (2026), MIT License. -->
-  <link rel="icon" type="image/png" href="/logo-daidung.png" />  <title>In thống kê — Kho An Hạ</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />  <title>In thống kê — Kho An Hạ</title>
   <style>
     /* Màn chờ nằm ngoài #root, phủ cả trang, không bị dựng lại giữa các lần chờ nên animation chạy liền mạch; LoadingScreen chỉ bật/tắt độ mờ của nó. */
     #boot { position: fixed; inset: 0; z-index: 9999; transition: opacity .12s; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #e2e8f0; font: 14px system-ui, sans-serif; letter-spacing: .02em; }

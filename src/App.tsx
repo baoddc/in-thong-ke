@@ -32,6 +32,7 @@ import { OnlineUsers } from './components/PresenceViews'
 
 const STORAGE_KEY = 'sidebar-collapsed'
 
+type InstallEvent = Event & { prompt: () => Promise<void> } // beforeinstallprompt (Chrome/Edge/Android); chưa có trong lib.dom
 type NavItem = { to: string; label: string; icon: IconName; end?: boolean }
 const ITEMS: NavItem[] = [
   { to: '/', label: 'Nhập phiếu', icon: 'plan', end: true },
@@ -69,7 +70,15 @@ export function Layout({ email }: { email: string }) {
 }
 
 function LayoutBody({ email }: { email: string }) {
-  const { pathname } = useLocation() // key của <main>: đổi trang thì chạy lại hiệu ứng mờ dần, đổi bộ lọc (?query) thì không
+  const { pathname } = useLocation()
+  const [installEv, setInstallEv] = useState<InstallEvent | null>(null) // có sự kiện = trình duyệt cho cài như ứng dụng; iPhone không có sự kiện này (Chia sẻ → Thêm vào MH chính)
+  useEffect(() => {
+    const on = (e: Event) => { e.preventDefault(); setInstallEv(e as InstallEvent) }
+    const done = () => setInstallEv(null)
+    window.addEventListener('beforeinstallprompt', on)
+    window.addEventListener('appinstalled', done)
+    return () => { window.removeEventListener('beforeinstallprompt', on); window.removeEventListener('appinstalled', done) }
+  }, []) // key của <main>: đổi trang thì chạy lại hiệu ứng mờ dần, đổi bộ lọc (?query) thì không
   const { profile, isAdmin, isRoot } = useProfile()
   const displayName = profile?.full_name || email
   const pending = usePendingCount(isAdmin) // D-015: badge số tài khoản chờ duyệt
@@ -198,6 +207,12 @@ function LayoutBody({ email }: { email: string }) {
         </nav>
         <div className="mt-auto space-y-1 border-t border-white/10 pt-2">
           <OnlineUsers showLabels={showLabels} />
+          {installEv && (
+            <button type="button" className={`${row} w-full border-transparent text-slate-200 hover:bg-white/10 hover:text-white`} data-testid="install-app"
+              onClick={() => { void installEv.prompt(); setInstallEv(null) }} {...hint('Cài ứng dụng')}>
+              <Icon name="down" />{showLabels && <span>Cài ứng dụng</span>}
+            </button>
+          )}
           <button onClick={toggle} aria-expanded={!collapsed} aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
             className={`${row} hidden w-full border-transparent text-slate-200 hover:bg-white/10 hover:text-white md:flex`} data-testid="toggle-sidebar">
             <Icon name={collapsed ? 'expand' : 'collapse'} />
