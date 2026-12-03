@@ -129,7 +129,7 @@ export default function DataTable<T>({ columns, rows, rowKey, rowTestId, loading
   }
   return (
     // Từ md: lấp đầy chỗ trống của trang (cha là flex-col), tự cuộn trong khung; điện thoại: giới hạn 70vh, trang cuộn bình thường.
-    <div className={`max-h-[70vh] overflow-auto ${attached ? 'rounded-t-card border-b-0' : 'rounded-card'} md:max-h-none md:min-h-[15rem] md:flex-1 border border-stone-200 bg-white shadow-card transition-opacity duration-200 ${refreshing ? 'opacity-60' : ''}`}
+    <div className={`relative max-h-[70vh] overflow-auto ${attached ? 'rounded-t-card border-b-0' : 'rounded-card'} md:max-h-none md:min-h-[15rem] md:flex-1 border border-stone-200 bg-white shadow-card transition-opacity duration-200 ${refreshing ? 'opacity-60' : ''}`}
       aria-busy={loading || refreshing} data-testid={loading ? 'table-skeleton' : undefined}>
       <table className="min-w-full text-sm tabular-nums" data-testid={loading ? undefined : testId}>
         <thead>

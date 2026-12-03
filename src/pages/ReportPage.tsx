@@ -271,7 +271,7 @@ function Overview() {
             <thead>
               <tr className="border-b border-stone-200 text-left text-xs text-muted">
                 <th scope="col" className="py-1.5 pr-2 font-medium">Loại hình xuất</th>
-                <th scope="col" className="w-1/4 px-2 py-1.5 font-medium"><span className="sr-only">Biểu đồ</span></th>
+                <th scope="col" className="relative w-1/4 px-2 py-1.5 font-medium"><span className="sr-only">Biểu đồ</span></th>
                 <th scope="col" className="px-2 py-1.5 text-right font-medium">Số dòng</th>
                 <th scope="col" className="px-2 py-1.5 text-right font-medium">Tấn</th>
                 <th scope="col" className="py-1.5 pl-2 text-right font-medium">Tỷ trọng</th>

@@ -153,7 +153,7 @@ function LayoutBody({ email }: { email: string }) {
 
   return (
     // Từ md: khung đúng bằng màn hình, không cuộn cả trang — bảng tự cuộn bên trong; khi in thì trả về dòng chảy bình thường.
-    <div className="min-h-screen bg-surface text-gray-900 md:app-bg md:flex md:h-dvh md:min-h-0 md:gap-3 md:overflow-hidden md:p-3 print:block print:h-auto print:overflow-visible print:bg-transparent print:p-0">
+    <div className="relative min-h-screen bg-surface text-gray-900 md:app-bg md:flex md:h-dvh md:min-h-0 md:gap-3 md:overflow-hidden md:p-3 print:block print:h-auto print:overflow-visible print:bg-transparent print:p-0">
       <header className="sticky top-0 z-20 md:hidden print:hidden flex items-center gap-3 border-b-2 border-primary-brand bg-white p-2 shadow-sm">
         <button onClick={() => setDrawer(true)} aria-label="Mở menu" className="flex h-[44px] w-[44px] items-center justify-center rounded-lg border border-line transition duration-150 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="open-drawer">
           <Icon name="menu" />

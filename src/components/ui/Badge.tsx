@@ -6,7 +6,7 @@ import Avatar from './Avatar'
 /** Nhãn màu; màu ổn định theo nội dung (cùng tên → cùng màu). Không có nội dung thì không hiện gì. */
 export function Badge({ name }: { name: string | null | undefined }) {
   if (!name) return null
-  return <span className={`inline-block max-w-[16rem] truncate rounded-full px-2.5 py-0.5 align-middle text-xs font-medium ring-1 ring-inset ${badgeTone(name)}`} title={name}>{name}</span>
+  return <span className={`inline-block max-w-[min(16rem,100%)] truncate rounded-full px-2.5 py-0.5 align-middle text-xs font-medium ring-1 ring-inset ${badgeTone(name)}`} title={name}>{name}</span>
 }
 
 /** Người: ô tròn chữ cái đầu + tên. Chữ cái đầu vẽ bằng CSS (data-initials) nên không lẫn vào nội dung văn bản. */
@@ -14,12 +14,12 @@ export function PersonChip({ name }: { name: string | null | undefined }) {
   const path = useAvatarByName(name ?? '')
   if (!name) return null
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap">
       {path
         ? <Avatar name={name} path={path} className="h-6 w-6 text-[11px]" />
         : <span aria-hidden="true" data-initials={initials(name)}
             className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1 ring-inset before:content-[attr(data-initials)] ${badgeTone(name)}`} />}
-      {name}
+      <span className="min-w-0 truncate">{name}</span>
     </span>
   )
 }
