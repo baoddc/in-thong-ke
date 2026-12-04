@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeShippers, pickShipper, planShipperId, shipperIdToSave } from './plans'
+import { isDdcVehicle, mergeShippers, pickShipper, planShipperId, shipperIdToSave } from './plans'
 import { parseVnNumber, formatNumber } from './format'
 
 const mat = (id: number, name: string, sort_order: number | null) => ({ sort_order, lookup: { id, name } })
@@ -63,5 +63,17 @@ describe('formatNumber', () => {
     expect(formatNumber(1234.5)).toBe('1.234,5')
     expect(formatNumber(0.12345)).toBe('0,123')
     expect(formatNumber(null)).toBe('')
+  })
+})
+
+describe('isDdcVehicle (xe của công ty → Nhà xe "Xe DDC")', () => {
+  it('đúng biển trong danh sách, bỏ khoảng trắng / chữ thường', () => {
+    expect(isDdcVehicle('51D-05162')).toBe(true)
+    expect(isDdcVehicle(' 51d-05162 ')).toBe(true)
+  })
+  it('xe khác hoặc chưa có xe → false', () => {
+    expect(isDdcVehicle('50E-11695')).toBe(false)
+    expect(isDdcVehicle('')).toBe(false)
+    expect(isDdcVehicle(null)).toBe(false)
   })
 })

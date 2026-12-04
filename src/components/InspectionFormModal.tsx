@@ -41,7 +41,7 @@ export default function InspectionFormModal({ row, readOnly = false, lookups, on
 
   // key đổi khi danh mục tải xong → ô gõ khởi tạo lại từ id trong form.
   const select = (label: string, kind: string, key: InspectionIdKey, id: string) => (
-    <LookupCombobox key={`${id}-${lookupLoading}-${tick}`} label={label} kind={kind} items={byKind(kind)} server={isBigKind(kind)} known={known[kind]}
+    <LookupCombobox key={`${id}-${lookupLoading}-${tick}${id === 'carrier' ? `-${f.plan?.id ?? ''}` : ''}`} label={label} kind={kind} items={byKind(kind)} server={isBigKind(kind)} known={known[kind]}
       {...f.selectProps(key, id)} reload={reload} testId={id} />
   )
 

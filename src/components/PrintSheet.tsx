@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { formatDate } from '../lib/format'
 import { pickShipper } from '../lib/plans'
 import { carrierList, countSlips, formatDateTime, formatFixed2, sumField } from '../lib/printSummary'
@@ -8,11 +9,17 @@ const HEADERS = ['', 'Ngày', 'Số phiếu xuất kho', 'Loại hình xuất', 
 const WIDTHS = [3, 8.5, 9.5, 9, 7, 13.5, 7, 8, 4, 6, 8, 9, 7] // % bề rộng cột, tổng 100
 const cell = 'border border-gray-500 px-0.5 py-0.5 align-middle break-words'
 const blue = 'text-blue-900'
+// Ô cao theo nội dung: chữ dài tự xuống dòng, dòng bảng dãn theo (field-sizing chưa có ở mọi trình duyệt nên tự đặt chiều cao)
+const grow = (el: HTMLTextAreaElement) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
+// Ô gõ thêm trước khi in (không lưu vào hệ thống): trên màn hình có nền vàng nhạt + viền gạch để biết là ô sửa được; khi in thành chữ thường.
+const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap break-words leading-snug bg-amber-50 border border-dashed border-amber-400 rounded-sm px-0.5 text-center font-bold outline-none focus:bg-amber-100 placeholder:font-normal placeholder:text-amber-700/60 print:bg-transparent print:border-0 print:placeholder-transparent'
 
 // Bản in "Thống kê bàn giao phiếu xuất kho" theo mẫu mau-phieu-in.pdf (A4 đứng, vùng in 194mm).
 export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: InspectionRow[] }) {
   const shipper = pickShipper(plan).toUpperCase()
   const driver = (plan.driver?.name ?? '').toUpperCase()
+  const [totalNote, setTotalNote] = useState('')
+  const [scaleKg, setScaleKg] = useState('')
   const info = (label: string, value: string, id: string) => (
     <p>{label} <b data-testid={id}>{value}</b></p>
   )
@@ -65,11 +72,17 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
             <td className={cell} />
             <td className={`${cell} text-center font-bold`} data-testid="print-total-qty">{formatFixed2(sumField(rows, 'quantity'))}</td>
             <td className={`${cell} text-center font-bold`} data-testid="print-total-weight">{formatFixed2(sumField(rows, 'total_weight_kg'))}</td>
-            <td colSpan={2} className={cell} />
+            <td colSpan={2} className={cell}>
+              <textarea rows={1} aria-label="Ghi chú dòng tổng khối lượng" placeholder="Gõ để thêm" value={totalNote} onChange={(e) => { setTotalNote(e.target.value); grow(e.target) }} className={editable} data-testid="print-total-note" />
+            </td>
           </tr>
           <tr className="break-inside-avoid h-8">
             <td colSpan={8} className={`${cell} text-center text-[8pt] font-bold`}>KHỐI LƯỢNG THEO PHIẾU CÂN:</td>
-            <td className={cell} /><td className={cell} /><td className={cell} /><td colSpan={2} className={cell} />
+            <td className={cell} /><td className={cell} />
+            <td className={cell}>
+              <textarea rows={1} aria-label="Khối lượng theo phiếu cân (kg)" placeholder="kg" inputMode="decimal" value={scaleKg} onChange={(e) => { setScaleKg(e.target.value); grow(e.target) }} className={editable} data-testid="print-scale-kg" />
+            </td>
+            <td colSpan={2} className={cell} />
           </tr>
         </tbody>
       </table>

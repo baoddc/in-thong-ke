@@ -6,7 +6,7 @@ import type { Opt } from './lookupSearch'
 import { EDIT_DENIED_HINT } from './auth'
 import { useReportActivity } from './presence'
 import { pushToSheet } from './sheetSync'
-import { PLAN_SELECT, mergeShippers, planShipperId, shipperIdToSave } from './plans'
+import { DDC_CARRIER, PLAN_SELECT, isDdcVehicle, mergeShippers, planShipperId, shipperIdToSave } from './plans'
 import type { PlanRow } from '../types/plan'
 import type { InspectionRow } from '../types/inspection'
 
@@ -67,6 +67,9 @@ export function useInspectionForm({ row, readOnly = false, lookups, validity, on
   const shippers = mergeShippers(byKind('fg_exporter'), byKind('material_exporter'))
   const planShipper = planShipperId(shippers, plan)
   const shipperId = form.shipperId ?? planShipper // chưa tự chọn → người theo phiếu
+  // Nhà xe còn trống mà phiếu dùng xe của công ty → mặc định "Xe DDC" (chọn nhà xe khác thì theo lựa chọn)
+  const ddcCarrierId = isDdcVehicle(plan?.vehicle?.name) ? (byKind('carrier').find((i) => i.name === DDC_CARRIER)?.id ?? null) : null
+  const carrierId = form.carrierId ?? ddcCarrierId
   useReportActivity(readOnly ? null : row ? { kind: 'editing_detail', detailId: row.id, tk: row.tk_number ?? '' } : { kind: 'adding_detail', tk: plan?.tk_number })
 
   // Lookup theo số phiếu TK; ô Ngày xuất còn trống thì điền ngày của phiếu (hoặc hôm nay).
@@ -116,7 +119,7 @@ export function useInspectionForm({ row, readOnly = false, lookups, validity, on
       unit_id: form.unitId,
       quantity,
       total_weight_kg: weight,
-      carrier_id: form.carrierId,
+      carrier_id: carrierId,
       shipper_id: shipperIdToSave(shipperId, planShipper),
       note: form.note.trim() || null,
     }
@@ -142,7 +145,7 @@ export function useInspectionForm({ row, readOnly = false, lookups, validity, on
 
   /** Thuộc tính nối ô LookupCombobox ô đơn với form. */
   const selectProps = (key: InspectionIdKey, id: string) => {
-    const cur = key === 'deliveryUnitId' ? deliveryUnitId : form[key]
+    const cur = key === 'deliveryUnitId' ? deliveryUnitId : key === 'carrierId' ? carrierId : form[key]
     return { selectedIds: cur === null ? [] : [cur], onChange: (ids: number[]) => set(key, ids[0] ?? null), onPending: (p: boolean) => setPending((s) => ({ ...s, [id]: p })) }
   }
 

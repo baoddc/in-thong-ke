@@ -50,3 +50,9 @@ export function shipperIdToSave(selectedId: number | null, planId: number | null
 export function pickShipper(plan: Pick<PlanRow, 'fg_exporter' | 'material_exporters'>): string {
   return plan.fg_exporter?.name || sortedMaterials(plan).find((m) => m.lookup?.name)?.lookup?.name || ''
 }
+
+// Xe của công ty: dòng bảng kiểm có phiếu dùng các xe này thì Nhà xe tự điền "Xe DDC".
+// shortcut: danh sách cố định trong mã, có xe mới thì thêm vào đây; nếu đổi thường xuyên thì chuyển thành cờ trên danh mục Số xe.
+export const DDC_VEHICLES = ['51C-74905', '51D-44521', '51D-44862', '51C-58021', '51D-19188', '51D-19917', '51C-23682', '70A-68094', '51D-04998', '51D-05162', '51D-12647', '51B-10333']
+export const DDC_CARRIER = 'Xe DDC'
+export const isDdcVehicle = (plate: string | null | undefined) => !!plate && DDC_VEHICLES.includes(plate.trim().toUpperCase())

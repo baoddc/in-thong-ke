@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // T-025 (tester): bản in - tổng, "Tổng số phiếu", ô trống, chuỗi rất dài/ký tự đặc biệt.
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import PrintSheet from './PrintSheet'
 import type { PlanRow } from '../types/plan'
@@ -62,5 +63,17 @@ describe('PrintSheet', () => {
     const p = { ...plan, material_exporters: [m(2, 'Bình', 2), m(1, 'An', 1)] } as unknown as PlanRow
     render(<PrintSheet plan={p} rows={[row({ shipper_name: 'Lê Duy Khánh' })]} />)
     expect(screen.getByTestId('print-shipper').textContent).toBe('AN')
+  })
+  it('2 ô gõ tay trước khi in (ghi chú dòng tổng, khối lượng theo phiếu cân): trống mặc định, gõ được, không đụng tổng tính sẵn', async () => {
+    render(<PrintSheet plan={plan} rows={[row({ total_weight_kg: 933.48 })]} />)
+    const note = screen.getByTestId('print-total-note') as HTMLTextAreaElement
+    const kg = screen.getByTestId('print-scale-kg') as HTMLTextAreaElement
+    expect(note.value).toBe('')
+    expect(kg.value).toBe('')
+    await userEvent.type(kg, '935,2')
+    await userEvent.type(note, 'Cân lại tại kho')
+    expect(kg.value).toBe('935,2')
+    expect(note.value).toBe('Cân lại tại kho')
+    expect(screen.getByTestId('print-total-weight').textContent).toBe('933,48')
   })
 })

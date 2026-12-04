@@ -86,7 +86,7 @@ export default function PrintPage() {
       {plan && loaded && (
         <div className="overflow-x-auto rounded-card bg-stone-200 p-2 print:overflow-visible print:rounded-none print:bg-transparent print:p-0">
           <div ref={boxRef}>
-            <div className="print-zoom" style={{ zoom }}><PrintSheet plan={plan} rows={loaded.rows} /></div>
+            <div className="print-zoom" style={{ zoom }}><PrintSheet key={plan.id} plan={plan} rows={loaded.rows} /></div>
           </div>
         </div>
       )}

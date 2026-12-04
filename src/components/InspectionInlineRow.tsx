@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type MutableRefObject } from 'react'
 import { formatDate } from '../lib/format'
 import { lookupName, useShareDraft } from '../lib/presence'
 import type { LookupItem } from '../lib/useLookups'
-import { isBigKind, recall } from '../lib/lookupSearch'
+import { isBigKind, recall, searchFn } from '../lib/lookupSearch'
+import { findIdByName } from '../lib/lookupMatch'
+import { PASTE_FIELDS, splitCells } from '../lib/pasteCells'
 import { useInspectionForm, type InspectionForm, type InspectionIdKey } from '../lib/useInspectionForm'
 import LookupCombobox from './LookupCombobox'
 import DateInput from './ui/DateInput'
@@ -57,13 +59,36 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
       from: nm('delivery_unit', f.selectProps('deliveryUnitId', 'delivery-unit').selectedIds[0] ?? null), to: nm('receiving_unit', form.receivingUnitId),
       etype: nm('export_type', form.exportTypeId), product: nm('product', form.productId), unit: nm('unit', form.unitId), qty: form.quantity, weight: form.weight,
       shipper: lookupName(f.shippers, 'fg_exporter', f.shipperProps.selectedIds[0] ?? null), vehicle: plan?.vehicle?.name ?? '', driver: plan?.driver?.name ?? '',
-      carrier: nm('carrier', form.carrierId), note: form.note,
+      carrier: nm('carrier', f.selectProps('carrierId', 'carrier').selectedIds[0] ?? null), note: form.note,
     },
   })
 
+  // Dán nhiều ô chép từ các dòng trong bảng (Đơn vị nhận hàng → ĐVT): điền lần lượt từ ô đang dán sang phải, tìm theo đúng tên trong danh mục.
+  const [pasteTick, setPasteTick] = useState(0) // ô chọn khởi tạo lại để hiện tên vừa dán
+  const [pasteMsg, setPasteMsg] = useState('')
+  const idByName = async (kind: string, name: string) => isBigKind(kind)
+    ? findIdByName((await searchFn(kind)(name)).data ?? [], name)
+    : findIdByName(byKind(kind), name)
+  const onPasteCells = async (e: ClipboardEvent, start: number) => {
+    const parts = splitCells(e.clipboardData.getData('text/plain'))
+    if (!parts || locked) return // một ô: dán bình thường vào ô gõ
+    e.preventDefault()
+    const missing: string[] = []
+    await Promise.all(parts.slice(0, PASTE_FIELDS.length - start).map(async (value, i) => {
+      if (!value) return
+      const [kind, key] = PASTE_FIELDS[start + i]
+      const id = await idByName(kind, value)
+      if (id === null) missing.push(value)
+      else set(key, id)
+    }))
+    setPasteTick((t) => t + 1)
+    setPasteMsg(missing.length ? `Không thấy trong danh mục nên chưa điền: ${missing.join(', ')}` : '')
+  }
+  const pasteCell = (start: number, el: JSX.Element) => <div onPaste={(e) => void onPasteCells(e, start)}>{el}</div>
+
   const text = `${inputClass} ${inputSmClass}`
   const select = (label: string, kind: string, key: InspectionIdKey, id: string) => (
-    <LookupCombobox key={`${id}-${lookupLoading}-${tick}`} hideLabel disabled={locked} placeholder={hint || undefined} label={label} kind={kind} items={byKind(kind)} server={isBigKind(kind)} known={known[kind]}
+    <LookupCombobox key={`${id}-${lookupLoading}-${tick}-${pasteTick}${id === 'carrier' ? `-${plan?.id ?? ''}` : ''}`} hideLabel disabled={locked} placeholder={hint || undefined} label={label} kind={kind} items={byKind(kind)} server={isBigKind(kind)} known={known[kind]}
       {...f.selectProps(key, id)} reload={reload} testId={`inline-${id}`} />
   )
   const construction = (field: 'code' | 'name') => (
@@ -96,10 +121,10 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
     cname: construction('name'),
     item: plain('Hạng mục', form.workItem, (v) => set('workItem', v), 'work-item'),
     from: select('Đơn vị giao hàng', 'delivery_unit', 'deliveryUnitId', 'delivery-unit'),
-    to: select('Đơn vị nhận hàng', 'receiving_unit', 'receivingUnitId', 'receiving-unit'),
-    etype: select('Loại hình xuất', 'export_type', 'exportTypeId', 'export-type'),
-    product: <div ref={productCell}>{select('Mặt hàng', 'product', 'productId', 'product')}</div>,
-    unit: select('ĐVT', 'unit', 'unitId', 'unit'),
+    to: pasteCell(0, select('Đơn vị nhận hàng', 'receiving_unit', 'receivingUnitId', 'receiving-unit')),
+    etype: pasteCell(1, select('Loại hình xuất', 'export_type', 'exportTypeId', 'export-type')),
+    product: <div ref={productCell} onPaste={(e) => void onPasteCells(e, 2)}>{select('Mặt hàng', 'product', 'productId', 'product')}</div>,
+    unit: pasteCell(3, select('ĐVT', 'unit', 'unitId', 'unit')),
     qty: plain('Số lượng xuất (PCS)', form.quantity, (v) => set('quantity', v), 'quantity', true),
     weight: plain('Tổng khối lượng (kg)', form.weight, (v) => set('weight', v), 'weight', true),
     shipper: (
@@ -118,6 +143,6 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
       extraActions={onAddRow && !editing && (
         <IconButton icon="plus" label="Thêm dòng bên dưới (giữ số phiếu, ngày, công trình… của dòng này)" disabled={f.busy} onClick={() => onAddRow(f.nextForm())} data-testid="inspection-inline-row-add" />
       )}
-      error={f.error || lookupError} onSave={() => f.save(false)} onCancel={onCancel} />
+      error={f.error || lookupError || pasteMsg} onSave={() => f.save(false)} onCancel={onCancel} />
   )
 }
