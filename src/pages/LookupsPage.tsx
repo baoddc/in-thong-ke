@@ -111,7 +111,7 @@ export default function LookupsPage() {
         {TAB_GROUPS.map((g) => (
           <div key={g.label} className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">{g.label}</p>
-            <div className="flex flex-wrap gap-1.5 text-sm" role="tablist" aria-label={g.label}>
+            <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 text-sm [scrollbar-width:none] max-md:[&>button]:shrink-0 max-md:[&>button]:whitespace-nowrap md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0" role="tablist" aria-label={g.label}>
               {g.kinds.map((k) => (
                 <button key={k.kind} role="tab" aria-selected={kind === k.kind} data-testid={`tab-${k.kind}`}
                   onClick={() => { setKind(k.kind); setFilter(''); setPage(1); setMsg(''); setEditId(null); setCode('') }}

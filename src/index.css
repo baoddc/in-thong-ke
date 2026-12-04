@@ -23,6 +23,14 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #noi-dung::-webkit-scrollbar {
 dialog[open] { animation: pop-in 180ms ease-out; }
 dialog[open]::backdrop { animation: fade-in 180ms ease-out; }
 
+/* Điện thoại: mọi hộp thoại thành "bottom sheet" — sát đáy, bo góc trên, thanh nắm, trượt lên; nội dung cuộn trong khung, thanh nút nằm đáy. */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 767px) {
+  dialog { margin: auto 0 0 0 !important; width: 100% !important; max-width: 100% !important; height: auto !important; max-height: 92dvh !important; border-radius: 1.25rem 1.25rem 0 0 !important; }
+  dialog::before { content: ''; display: block; flex: none; width: 2.5rem; height: 4px; margin: 6px auto 0; border-radius: 9999px; background: #cbd5e1; }
+  dialog[open] { animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
 /* Kính mờ (glassmorphism): nền tối chuyển sắc cho khung ứng dụng, tấm kính cho sidebar. Có dự phòng nền đặc nếu trình duyệt không hỗ trợ blur. */
 @layer components {
   .app-bg { background: radial-gradient(60rem 40rem at 0% 0%, #5b1a2a 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #1e3a5f 0%, transparent 60%), #0b1020; }

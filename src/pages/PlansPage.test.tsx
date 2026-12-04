@@ -86,8 +86,14 @@ describe('PlansPage', () => {
     expect(cards.tagName).toBe('DIV')
     expect(cards.querySelector('table')).toBeNull()
     expect(cards.textContent).toContain('TK0001')
-    for (const label of ['NV xuất VT', 'Ghi chú', 'Người tạo / sửa']) expect(cards.textContent).toContain(label) // người dùng: hiện đầy đủ thông tin
+    expect(cards.textContent).not.toContain('NV xuất VT') // thẻ gọn: trường phụ chỉ hiện khi mở rộng
+    await userEvent.click(screen.getAllByTestId('card-toggle')[0])
+    for (const label of ['NV xuất VT', 'Ghi chú', 'Người tạo / sửa']) expect(cards.textContent).toContain(label) // mở rộng: đủ thông tin
+    expect(screen.queryByTestId('delete-TK0001')).toBeNull() // thao tác gom trong nút ⋯
+    await userEvent.click(screen.getAllByTestId('row-menu')[0])
     expect(screen.getByTestId('delete-TK0001')).not.toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByTestId('row-menu-panel')).toBeNull()
     expect(screen.queryByTestId('plan-modal')).toBeNull()
     await userEvent.click(screen.getByTestId('add-plan'))
     expect(screen.getByTestId('plan-modal').hasAttribute('open')).toBe(true)
@@ -99,6 +105,7 @@ describe('PlansPage', () => {
     const confirm = vi.spyOn(window, 'confirm')
     narrow()
     renderPage()
+    await userEvent.click((await screen.findAllByTestId('row-menu'))[0])
     await userEvent.click(await screen.findByTestId('edit-TK0001'))
     expect(screen.getByText('Sửa phiếu TK0001', { selector: 'h2' })).not.toBeNull()
     expect((screen.getByTestId('order-no') as HTMLInputElement).value).toBe('L1')

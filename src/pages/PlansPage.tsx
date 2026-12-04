@@ -109,7 +109,7 @@ export default function PlansPage() {
   }
   const editing = editingId === null ? undefined : list.rows.find((r) => r.id === editingId) // không còn trong trang → coi như đóng
   const [statsOpen,, toggleStats] = usePersistentToggle('plans:stats', () => !isSmallScreen())
-  const [filtersOpen, setFiltersOpen, toggleFilters] = usePersistentToggle('plans:filters', () => !isSmallScreen())
+  const [filtersOpen, setFiltersOpen, toggleFilters] = usePersistentToggle('plans:filters', () => true)
   const showFilters = useCallback(() => setFiltersOpen(true), [setFiltersOpen])
   useShortcuts(openNew, searchRef, showFilters)
 
@@ -147,11 +147,11 @@ export default function PlansPage() {
         </>
       ),
     },
-    { key: 'date', header: 'Ngày xuất', sort: 'export_date', nowrap: true, render: (r) => formatDate(r.export_date) },
-    { key: 'order', header: 'Số lệnh VC', sort: 'transport_order_no', nowrap: true, render: (r) => r.transport_order_no },
+    { key: 'date', header: 'Ngày xuất', sort: 'export_date', nowrap: true, mobile: 'primary', render: (r) => formatDate(r.export_date) },
+    { key: 'order', header: 'Số lệnh VC', sort: 'transport_order_no', nowrap: true, mobile: 'primary', render: (r) => r.transport_order_no },
     { key: 'type', header: 'Phân loại VC', nowrap: true, render: (r) => <Badge name={r.transport_type?.name} /> },
-    { key: 'vehicle', header: 'Số xe', nowrap: true, render: (r) => r.vehicle?.name },
-    { key: 'driver', header: 'Tài xế/ phụ xe', nowrap: true, render: (r) => r.driver?.name },
+    { key: 'vehicle', header: 'Số xe', nowrap: true, mobile: 'primary', render: (r) => r.vehicle?.name },
+    { key: 'driver', header: 'Tài xế/ phụ xe', nowrap: true, mobile: 'primary', render: (r) => r.driver?.name },
     { key: 'fg', header: 'NV xuất TP/BTP', render: (r) => <PersonChip name={r.fg_exporter?.name} /> },
     { key: 'mat', header: 'NV xuất VT', render: (r) => <PersonChips names={sortedMaterials(r).flatMap((m) => (m.lookup?.name ? [m.lookup.name] : []))} /> },
     { key: 'note', header: 'Ghi chú', w: 'min-w-[16rem]', clamp: true, render: (r) => r.note },
@@ -190,7 +190,7 @@ export default function PlansPage() {
         <PanelToggle controls="plans-stats" open={statsOpen} onToggle={toggleStats} openLabel="Ẩn số liệu" closedLabel="Hiện số liệu" testId="toggle-stats" />
         <PanelToggle controls="plans-filters" open={filtersOpen} onToggle={toggleFilters} openLabel="Ẩn bộ lọc" closedLabel="Hiện bộ lọc" badge={activeCount} badgeLabel="Bộ lọc" testId="toggle-filters" />
         {!filtersOpen && filtered && <Button size="sm" icon="close" onClick={list.clearFilters} aria-label="Xóa lọc" title="Xóa lọc" data-testid="clear-filters-hidden"><span className="hidden sm:inline">Xóa lọc</span></Button>}
-        {!viewer && <Button variant="primary" size="sm" icon="plus" onClick={openNew} title="Thêm phiếu (phím N)" data-testid="add-plan">Thêm phiếu</Button>}
+        {!viewer && <Button variant="primary" size="sm" icon="plus" onClick={openNew} className="max-md:hidden" title="Thêm phiếu (phím N)" data-testid="add-plan">Thêm phiếu</Button>}
         {inlineKey !== null && (
           <>
             <Button variant="primary" size="sm" disabled={inlineBusy} onClick={() => inlineCtl.current?.save()} data-testid="header-save">{inlineBusy ? 'Đang lưu…' : 'Lưu phiếu'}</Button>

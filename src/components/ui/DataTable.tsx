@@ -1,4 +1,4 @@
-import { Fragment, useSyncExternalStore, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { SortDir } from '../../lib/listQuery'
 import { useColumnWidths } from '../../lib/useColumnWidths'
 import Button from './Button'
@@ -13,8 +13,8 @@ export type Column<T> = {
   w?: string // lớp Tailwind độ rộng tối thiểu của cột, vd 'min-w-[14rem]': cột chữ dài không bị bóp hẹp
   clamp?: boolean // chữ dài cắt ở 2 dòng (rê chuột xem đủ) để các dòng cao đều nhau
   render: (row: T) => ReactNode
-  // Chế độ thẻ (< md): title = dòng đầu (khóa), actions = nút thao tác bên phải, field = ô nhãn: giá trị, hide = không hiện. Mặc định field.
-  mobile?: 'title' | 'actions' | 'field' | 'hide'
+  // Chế độ thẻ (< md): title = dòng đầu (khóa), actions = gom vào nút ⋯, primary = trường luôn hiện, field = chỉ hiện khi mở rộng thẻ (nhãn: giá trị), hide = không hiện. Mặc định field.
+  mobile?: 'title' | 'actions' | 'primary' | 'field' | 'hide'
 }
 
 const MQ = '(max-width: 767px)'
@@ -71,30 +71,22 @@ export default function DataTable<T>({ columns, rows, rowKey, rowTestId, loading
 
   if (below) {
     const mode = (c: Column<T>) => c.mobile ?? 'field'
-    const titles = columns.filter((c) => mode(c) === 'title')
-    const actions = columns.filter((c) => mode(c) === 'actions')
-    const fields = columns.filter((c) => mode(c) === 'field')
+    const pick = (m: string) => columns.filter((c) => mode(c) === m)
+    // Bảng không đánh dấu cột chính (Người dùng, Yêu cầu sửa…): 4 trường đầu luôn hiện, còn lại chờ mở rộng.
+    const marked = pick('primary')
+    const primary = marked.length || pick('title').length ? marked : pick('field').slice(0, 4)
+    const more = pick('field').filter((c) => !primary.includes(c))
     return (
-      <div className={`flex flex-col gap-2 transition-opacity duration-200 ${refreshing ? 'opacity-60' : ''}`} aria-busy={loading || refreshing}
+      <div className={`flex flex-col gap-2.5 transition-opacity duration-200 ${refreshing ? 'opacity-60' : ''}`} aria-busy={loading || refreshing}
         data-testid={loading ? 'table-skeleton' : testId}>
         {loading
-          ? Array.from({ length: 5 }, (_, r) => <div key={r} className="h-28 animate-pulse rounded-card border border-stone-200 bg-stone-100" />)
-          : rows.map((r) => (
-            <article key={rowKey(r)} data-testid={rowTestId?.(r)} className="rounded-card border border-stone-200 bg-white p-3 shadow-card">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-0.5 font-semibold [&_button]:min-h-11 [&_button]:min-w-11">{titles.map((c) => <Fragment key={c.key}>{c.render(r)}</Fragment>)}</div>
-                <div className="flex shrink-0 items-center gap-0.5">{actions.map((c) => <Fragment key={c.key}>{c.render(r)}</Fragment>)}</div>
-              </div>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-                {fields.map((c) => (
-                  <div key={c.key} className="min-w-0">
-                    <dt className="text-xs text-muted">{c.header}</dt>
-                    <dd className="min-h-5 break-words font-medium text-gray-900">{c.render(r)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </article>
-          ))}
+          ? Array.from({ length: 5 }, (_, r) => (
+            <div key={r} className="space-y-3 rounded-card border border-stone-200 bg-white p-3.5 shadow-card">
+              <div className="h-5 w-32 animate-pulse rounded bg-stone-200" />
+              <div className="grid grid-cols-2 gap-3"><div className="h-9 animate-pulse rounded bg-stone-100" /><div className="h-9 animate-pulse rounded bg-stone-100" /></div>
+            </div>
+          ))
+          : rows.map((r) => <MobileCard key={rowKey(r)} row={r} testId={rowTestId?.(r)} titles={pick('title')} actions={pick('actions')} primary={primary} fields={more} />)}
       </div>
     )
   }
@@ -183,3 +175,60 @@ export default function DataTable<T>({ columns, rows, rowKey, rowTestId, loading
   )
 }
 
+
+/** Thẻ gọn: tiêu đề + nút ⋯ + trường chính; chạm vùng trống của thẻ (hoặc mũi tên) để xem thêm. Chạm nút/liên kết bên trong chỉ chạy hành động của nó. */
+function MobileCard<T>({ row, testId, titles, actions, primary, fields }: { row: T; testId?: string; titles: Column<T>[]; actions: Column<T>[]; primary: Column<T>[]; fields: Column<T>[] }) {
+  const [open, setOpen] = useState(false)
+  const toggle = () => setOpen((v) => !v)
+  const field = (c: Column<T>) => (
+    <div key={c.key} className="min-w-0">
+      <dt className="text-xs text-muted">{c.header}</dt>
+      <dd className="min-h-5 break-words text-[15px] font-medium text-gray-900">{c.render(row)}</dd>
+    </div>
+  )
+  return (
+    <article data-testid={testId} data-expanded={open} onClick={(e) => { if (!(e.target as HTMLElement).closest('button,a,input,select,textarea,[role="menu"]')) toggle() }}
+      className="rounded-card border border-stone-200 bg-white p-3 pb-1.5 shadow-card">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-0.5 text-base font-semibold [&_button]:min-h-11 [&_button]:min-w-11">{titles.map((c) => <Fragment key={c.key}>{c.render(row)}</Fragment>)}</div>
+        {actions.length > 0 && <ActionsMenu>{actions.map((c) => <Fragment key={c.key}>{c.render(row)}</Fragment>)}</ActionsMenu>}
+      </div>
+      {primary.length > 0 && <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-2">{primary.map(field)}</dl>}
+      {open && fields.length > 0 && <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-stone-100 pt-2" data-testid="card-more">{fields.map(field)}</dl>}
+      {fields.length > 0 && (
+        <button type="button" onClick={toggle} aria-expanded={open} aria-label={open ? 'Thu gọn thẻ' : 'Xem thêm chi tiết'} data-testid="card-toggle"
+          className="mx-auto flex min-h-8 w-full items-center justify-center rounded text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Icon name="down" size={18} className={`transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+        </button>
+      )}
+    </article>
+  )
+}
+
+/** Nút ⋯ mở khay các thao tác của dòng; đóng khi bấm ra ngoài, Esc, hoặc sau khi chọn một thao tác. */
+function ActionsMenu({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', out)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
+  }, [open])
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Thao tác" title="Thao tác" data-testid="row-menu"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 transition-colors duration-150 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+      </button>
+      {open && (
+        <div role="menu" aria-label="Thao tác" onClick={() => setOpen(false)} data-testid="row-menu-panel"
+          className="absolute right-0 top-full z-10 mt-1 flex w-max min-w-[13rem] max-w-[calc(100vw-2rem)] flex-col items-stretch gap-0.5 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg [&>span]:flex [&>span]:flex-col [&>span]:items-stretch [&>span]:gap-0.5 [&_a]:!h-auto [&_button]:!h-auto [&_a]:!w-auto [&_button]:!w-auto [&_a]:min-h-11 [&_button]:min-h-11 [&_a]:justify-start [&_button]:justify-start [&_a]:gap-3 [&_button]:gap-3 [&_a]:px-3 [&_button]:px-3 [&_a]:text-left [&_button]:text-left [&_a]:text-[15px] [&_button]:text-[15px] [&_a]:after:content-[attr(aria-label)] [&_button]:after:content-[attr(aria-label)] [&_a]:after:leading-tight [&_button]:after:leading-tight [&_button:disabled]:after:text-sm [&_button:disabled]:after:text-muted [&_[title]:not([aria-label])]:after:content-none">
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}

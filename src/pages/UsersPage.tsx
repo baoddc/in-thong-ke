@@ -105,7 +105,7 @@ export default function UsersPage() {
 
   const columns: Column<AdminUser>[] = [
     {
-      key: 'name', header: 'Họ tên',
+      key: 'name', header: 'Họ tên', mobile: 'title',
       // Ảnh đại diện chỉ chủ tài khoản được đổi (kể cả admin/root cũng không): chỉ dòng của chính mình bấm được
       render: (u) => (
         <span className="inline-flex items-center gap-2">
@@ -121,14 +121,14 @@ export default function UsersPage() {
         </span>
       ),
     },
-    { key: 'username', header: 'Tên đăng nhập', nowrap: true, render: (u) => u.username },
-    { key: 'role', header: 'Vai trò', render: (u) => <span className={`${pill} ${ROLE_PILL[u.role]}`}>{ROLE_LABEL[u.role]}</span> },
-    { key: 'status', header: 'Trạng thái', render: statusPill },
+    { key: 'username', header: 'Tên đăng nhập', nowrap: true, mobile: 'primary', render: (u) => u.username },
+    { key: 'role', header: 'Vai trò', mobile: 'primary', render: (u) => <span className={`${pill} ${ROLE_PILL[u.role]}`}>{ROLE_LABEL[u.role]}</span> },
+    { key: 'status', header: 'Trạng thái', mobile: 'primary', render: statusPill },
     { key: 'origin', header: 'Duyệt / tạo bởi', render: (u) => <span className="text-sm">{origin(u)}</span> },
     { key: 'last', header: 'Đăng nhập gần nhất', nowrap: true, render: (u) => formatDateTime(u.last_sign_in_at) || 'Chưa đăng nhập' },
     { key: 'created', header: 'Ngày tạo', nowrap: true, render: (u) => formatDateTime(u.created_at) },
     {
-      key: 'actions', header: 'Thao tác', nowrap: true,
+      key: 'actions', header: 'Thao tác', nowrap: true, mobile: 'primary',
       render: (u) => {
         const can = userActions(profile, u)
         if (u.is_pending) {

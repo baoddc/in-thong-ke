@@ -139,7 +139,7 @@ export default function ReportPage() {
       <PageHeader title="Báo cáo" description="Khối lượng xuất kho theo thời gian, nhóm hàng và dự án">
         <Button variant="secondary" size="sm" onClick={() => window.print()} className="print:hidden" data-testid="report-print">In báo cáo</Button>
       </PageHeader>
-      <div role="tablist" aria-label="Loại báo cáo" onKeyDown={onTabKey} className="flex flex-wrap gap-1 border-b border-stone-200 print:hidden">
+      <div role="tablist" aria-label="Loại báo cáo" onKeyDown={onTabKey} className="flex gap-1 border-b max-md:-mx-3 max-md:overflow-x-auto max-md:px-3 max-md:[scrollbar-width:none] max-md:[&>button]:shrink-0 max-md:[&>button]:whitespace-nowrap md:flex-wrap border-stone-200 print:hidden">
         {TABS.map((t) => (
           <button key={t.id} id={`report-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="report-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} data-testid={`tab-${t.id}`}
             className={`-mb-px min-h-9 rounded-t-lg border border-b-0 px-3 py-1.5 text-sm font-medium ${tab === t.id ? 'border-stone-200 bg-white text-primary' : 'border-transparent text-muted hover:text-gray-900'}`}>{t.label}</button>
@@ -191,7 +191,7 @@ function Overview() {
 
   return (
     <div className="space-y-4 [print-color-adjust:exact]" data-testid="report-page">
-      <div className="flex flex-wrap items-end gap-3 print:hidden" data-testid="report-filters">
+      <div className="flex flex-wrap items-end gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-x-2 max-md:[&_input]:w-full max-md:[&_select]:w-full print:hidden" data-testid="report-filters">
         <label className="text-sm font-medium text-gray-800">Năm
           <select value={year} onChange={(e) => pickYear(Number(e.target.value))} data-testid="report-year"
             className="mt-1 block rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm">

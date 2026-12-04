@@ -24,7 +24,7 @@ import AboutPage from './pages/AboutPage'
 import UsersPage from './pages/UsersPage'
 import AuditLogPage from './pages/AuditLogPage'
 import { ProfileProvider, useProfile } from './lib/useProfile'
-import { ROLE_LABEL } from './lib/auth'
+import { ROLE_LABEL, isViewerRole } from './lib/auth'
 import Button from './components/ui/Button'
 import Avatar from './components/ui/Avatar'
 import AvatarDialog from './components/AvatarDialog'
@@ -53,6 +53,16 @@ const ADMIN_ITEMS: NavItem[] = [ // D-013/D-014: admin và root
   { to: '/nguoi-dung', label: 'Quản lý người dùng', icon: 'user' },
 ]
 const ROOT_ITEMS: NavItem[] = [{ to: '/lich-su-thao-tac', label: 'Lịch sử thao tác', icon: 'shield' }] // T-085
+
+const TABS = ITEMS.slice(0, 4) // 4 mục đầu lên thanh tab; "Thêm" mở ngăn kéo chứa phần còn lại
+const PAGE_TITLES: Record<string, string> = { // tên trang trên thanh trên (điện thoại)
+  '/': 'Nhập phiếu', '/bang-kiem': 'Bảng kiểm chi tiết', '/in-thong-ke': 'In thống kê', '/bao-cao': 'Báo cáo', '/danh-muc': 'Danh mục',
+  '/luong-cong-viec': 'Luồng công việc', '/gioi-thieu': 'Giới thiệu', '/huong-dan': 'Hướng dẫn sử dụng', '/giay-phep': 'Giấy phép MIT',
+  '/yeu-cau-sua': 'Yêu cầu sửa', '/nguoi-dung': 'Quản lý người dùng', '/lich-su-thao-tac': 'Lịch sử thao tác',
+}
+const FABS: Record<string, { label: string; testid: string }> = { // nút "+" nổi bấm hộ nút thêm trong tiêu đề trang
+  '/': { label: 'Thêm phiếu', testid: 'add-plan' }, '/bang-kiem': { label: 'Thêm dòng', testid: 'add-inspection' },
+}
 
 function readCollapsed() {
   try { return localStorage.getItem(STORAGE_KEY) === '1' } catch { return false }
@@ -114,6 +124,12 @@ function LayoutBody({ email }: { email: string }) {
   // Mục con (như mẫu): không icon, chữ nhỏ hơn, chấm tròn trên đường nối dọc bên trái; mục đang chọn sáng lên.
   const subLink = ({ isActive }: { isActive: boolean }) =>
     `relative flex min-h-10 items-center gap-2 rounded-lg border py-1.5 pl-7 pr-2 text-[13px] whitespace-nowrap transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${isActive ? 'border-transparent bg-white/10 font-semibold text-white' : 'border-transparent text-slate-300 hover:bg-white/10 hover:text-white'}`
+  // Thanh tab dưới đáy (điện thoại): mục đang chọn = viên sáng chữ trắng; cao ≥ 48px.
+  const tabBase = 'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] leading-tight transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70'
+  const tab = ({ isActive }: { isActive: boolean }) => `${tabBase} ${isActive ? 'bg-white/15 font-semibold text-white' : 'text-slate-300'}`
+  const viewer = isViewerRole(profile?.role)
+  const pageTitle = PAGE_TITLES[pathname] ?? 'Kho An Hạ'
+  const fab = FABS[pathname]
   const hint = (text: string) => (showLabels ? {} : { title: text, 'aria-label': text })
 
   const groupItems = [...(isAdmin ? ADMIN_ITEMS : []), ...(isRoot ? ROOT_ITEMS : [])] // gom vào mục "Admin" trên menu
@@ -166,12 +182,10 @@ function LayoutBody({ email }: { email: string }) {
   return (
     // Từ md: khung đúng bằng màn hình, không cuộn cả trang — bảng tự cuộn bên trong; khi in thì trả về dòng chảy bình thường.
     <div className="relative min-h-screen bg-surface text-gray-900 md:app-bg md:flex md:h-dvh md:min-h-0 md:gap-3 md:overflow-hidden md:p-3 print:block print:h-auto print:overflow-visible print:bg-transparent print:p-0">
-      <header className="sticky top-0 z-20 md:hidden print:hidden flex items-center gap-3 border-b-2 border-primary-brand bg-white p-2 shadow-sm">
-        <button onClick={() => setDrawer(true)} aria-label="Mở menu" className="flex h-[44px] w-[44px] items-center justify-center rounded-lg border border-line transition duration-150 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="open-drawer">
-          <Icon name="menu" />
-        </button>
-        <img src="/logo-daidung.png" alt="" className="h-8 w-auto" />
-        <span className="font-bold leading-tight">Kho An Hạ <span className="block text-xs font-normal text-muted">Công ty Đại Dũng</span></span>
+      <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b-2 border-primary-brand bg-slate-900/95 px-3 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-white backdrop-blur md:hidden print:hidden" data-testid="topbar">
+        <img src="/logo-daidung.png" alt="" className="h-8 w-8 shrink-0 rounded-md bg-white object-contain p-0.5" />
+        <p className="min-w-0 truncate text-base font-bold leading-tight" data-testid="topbar-title">{pageTitle}</p>
+        <span className="ml-auto shrink-0 text-[11px] text-slate-300">Kho An Hạ</span>
       </header>
 
       {drawer && <div className="fixed inset-0 z-30 animate-fade-in bg-slate-900/50 md:hidden print:hidden" onClick={() => setDrawer(false)} data-testid="drawer-overlay" />}
@@ -233,7 +247,27 @@ function LayoutBody({ email }: { email: string }) {
         </div>
       </aside>
 
-      <main key={pathname} id="noi-dung" className="min-w-0 flex-1 animate-fade-in p-3 md:flex md:rounded-3xl md:bg-surface md:min-h-0 md:flex-col md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:p-6 print:block print:overflow-visible print:rounded-none print:p-0">
+      <nav aria-label="Thanh tab" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 rounded-t-2xl border-t border-white/20 bg-slate-900/95 shadow-[0_-4px_20px_rgb(0_0_0/0.3)] backdrop-blur px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden print:hidden" data-testid="tabbar">
+        {TABS.map((t) => (
+          <NavLink key={t.to} to={t.to} end={t.end} className={tab}>
+            <Icon name={t.icon} />{t.label}
+          </NavLink>
+        ))}
+        <button type="button" onClick={() => setDrawer(true)} aria-label="Mở menu" aria-expanded={drawer} data-testid="open-drawer"
+          className={`${tabBase} ${TABS.some((t) => t.to === pathname) ? 'text-slate-300' : 'bg-white/15 font-semibold text-white'}`}>
+          <Icon name="menu" />Thêm
+        </button>
+      </nav>
+
+      {fab && !viewer && (
+        <button type="button" aria-label={fab.label} title={fab.label} data-testid="fab-add"
+          onClick={() => document.querySelector<HTMLButtonElement>(`[data-testid="${fab.testid}"]`)?.click()}
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-black/40 transition duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 md:hidden print:hidden [body:has(dialog[open])_&]:hidden">
+          <Icon name="plus" size={28} />
+        </button>
+      )}
+
+      <main key={pathname} id="noi-dung" className="min-w-0 flex-1 animate-fade-in p-3 max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] print:pb-0 md:flex md:rounded-3xl md:bg-surface md:min-h-0 md:flex-col md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:p-6 print:block print:overflow-visible print:rounded-none print:p-0">
         <IncompleteNotice />
         <Outlet />
       </main>

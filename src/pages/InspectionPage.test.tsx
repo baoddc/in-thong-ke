@@ -298,17 +298,17 @@ describe('InspectionPage', () => {
     })
   })
 
-  it('mobile (375px) chưa có trạng thái lưu → bộ lọc mặc định thu gọn; bấm hiện thì mở', async () => {
+  it('mobile (375px) chưa có trạng thái lưu → thanh tìm/lọc mặc định mở (gọn một hàng); bấm ẩn thì đóng', async () => {
     const mm = window.matchMedia
     window.matchMedia = ((q: string) => ({ matches: true, media: q })) as unknown as typeof window.matchMedia
     try {
       renderPage()
       await screen.findByTestId('row-9')
-      expect(screen.getByTestId('filters-panel').dataset.state).toBe('closed')
-      expect(screen.getByTestId('toggle-filters').getAttribute('aria-expanded')).toBe('false')
-      await userEvent.click(screen.getByTestId('toggle-filters'))
       expect(screen.getByTestId('filters-panel').dataset.state).toBe('open')
-      expect(localStorage.getItem('tk:ui:inspection:filters')).toBe('1')
+      expect(screen.getByTestId('toggle-filters').getAttribute('aria-expanded')).toBe('true')
+      await userEvent.click(screen.getByTestId('toggle-filters'))
+      expect(screen.getByTestId('filters-panel').dataset.state).toBe('closed')
+      expect(localStorage.getItem('tk:ui:inspection:filters')).toBe('0')
     } finally { window.matchMedia = mm }
   })
 

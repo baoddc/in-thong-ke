@@ -29,11 +29,11 @@ export default function EditRequestsPage() {
 
   const columns: Column<EditRequest>[] = [
     {
-      key: 'kind', header: 'Loại', nowrap: true,
+      key: 'kind', header: 'Loại', nowrap: true, mobile: 'title',
       render: (r) => <span className={`${PILL} ${r.detail_id ? 'bg-blue-100 text-blue-900' : 'bg-stone-200 text-stone-800'}`} data-testid={`kind-${r.id}`}>{r.detail_id ? 'Dòng bảng kiểm' : 'Phiếu'}</span>,
     },
     {
-      key: 'tk', header: 'Số phiếu TK', nowrap: true,
+      key: 'tk', header: 'Số phiếu TK', nowrap: true, mobile: 'title',
       render: (r) => r.detail ? (
         <>
           <span className="font-bold">{r.detail.tk_number ?? '—'}</span>
@@ -41,10 +41,10 @@ export default function EditRequestsPage() {
         </>
       ) : <span className="font-bold">{r.plan?.tk_number ?? '—'}</span>,
     },
-    { key: 'by', header: 'Người yêu cầu', render: (r) => r.requester_name },
+    { key: 'by', header: 'Người yêu cầu', mobile: 'primary', render: (r) => r.requester_name },
     { key: 'reason', header: 'Lý do', render: (r) => <span className="block min-w-48 max-w-sm whitespace-pre-wrap break-words">{r.reason}</span> },
     { key: 'at', header: 'Gửi lúc', nowrap: true, render: (r) => formatDateTime(r.created_at) },
-    { key: 'status', header: 'Trạng thái', render: (r) => <span className={`${PILL} ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span> },
+    { key: 'status', header: 'Trạng thái', mobile: 'primary', render: (r) => <span className={`${PILL} ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span> },
     {
       key: 'decision', header: 'Người duyệt',
       render: (r) => r.status === 'pending' ? '' : (
@@ -56,7 +56,7 @@ export default function EditRequestsPage() {
     },
     { key: 'until', header: 'Mở đến', nowrap: true, render: (r) => (r.status === 'approved' ? formatDateTime(r.unlock_until) : '') },
     {
-      key: 'actions', header: 'Thao tác', nowrap: true,
+      key: 'actions', header: 'Thao tác', nowrap: true, mobile: 'primary',
       render: (r) => r.status === 'pending' && (
         <span className="inline-flex flex-wrap gap-2 sm:gap-1">
           <Button size="sm" variant="primary" className="!bg-green-700 hover:!bg-green-800" onClick={() => setDeciding({ req: r, approve: true })} data-testid={`approve-${r.id}`}>Duyệt</Button>

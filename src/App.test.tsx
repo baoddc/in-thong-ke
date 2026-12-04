@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -173,9 +173,9 @@ describe('Layout sidebar', () => {
     const links = Array.from(nav.querySelectorAll('a'))
     expect(links.map((a) => a.textContent)).toEqual(['Nhập phiếu', 'Bảng kiểm', 'In thống kê', 'Báo cáo', 'Danh mục', 'Luồng công việc', 'Giới thiệu', 'Hướng dẫn sử dụng'])
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/bang-kiem', '/in-thong-ke', '/bao-cao', '/danh-muc', '/luong-cong-viec', '/gioi-thieu', '/huong-dan'])
-    for (const name of ['Nhập phiếu', 'Bảng kiểm', 'In thống kê', 'Báo cáo', 'Danh mục', 'Luồng công việc', 'Giới thiệu', 'Hướng dẫn sử dụng']) expect(screen.getByRole('link', { name })).toBeTruthy()
+    for (const name of ['Nhập phiếu', 'Bảng kiểm', 'In thống kê', 'Báo cáo', 'Danh mục', 'Luồng công việc', 'Giới thiệu', 'Hướng dẫn sử dụng']) expect(within(nav).getByRole('link', { name })).toBeTruthy()
     // mục đang chọn: chữ trắng trên nền sidebar tối, không phụ thuộc nền riêng (lỗi cũ: chữ trắng + nền primary không vẽ → "mất" mục)
-    const active = screen.getByRole('link', { name: 'Nhập phiếu' })
+    const active = within(nav).getByRole('link', { name: 'Nhập phiếu' })
     expect(active.getAttribute('aria-current')).toBe('page')
     expect(active.className).toContain('text-white')
     expect(active.className).not.toMatch(/\bbg-primary\b/)
@@ -184,12 +184,24 @@ describe('Layout sidebar', () => {
 
   it('thu gọn ẩn nhãn (còn aria-label/title), mở rộng hiện lại và nhớ trạng thái', async () => {
     renderLayout()
-    expect(screen.getByText('Bảng kiểm')).toBeTruthy()
+    const side = () => screen.getByRole('navigation', { name: 'Menu chính' })
+    expect(within(side()).getByText('Bảng kiểm')).toBeTruthy()
     await userEvent.click(screen.getByTestId('toggle-sidebar'))
-    expect(screen.queryByText('Bảng kiểm')).toBeNull()
-    expect(screen.getByLabelText('Bảng kiểm').getAttribute('title')).toBe('Bảng kiểm')
+    expect(within(side()).queryByText('Bảng kiểm')).toBeNull()
+    expect(within(side()).getByLabelText('Bảng kiểm').getAttribute('title')).toBe('Bảng kiểm')
     expect(localStorage.getItem('sidebar-collapsed')).toBe('1')
     await userEvent.click(screen.getByTestId('toggle-sidebar'))
-    expect(screen.getByText('Bảng kiểm')).toBeTruthy()
+    expect(within(side()).getByText('Bảng kiểm')).toBeTruthy()
   })
+
+  it('điện thoại: thanh tab 4 mục + "Thêm" mở ngăn kéo; thanh trên ghi tên trang', async () => {
+    renderLayout()
+    const tabs = screen.getByRole('navigation', { name: 'Thanh tab' })
+    expect(Array.from(tabs.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['/', '/bang-kiem', '/in-thong-ke', '/bao-cao'])
+    expect(screen.getByTestId('topbar-title').textContent).toBe('Nhập phiếu')
+    expect(screen.queryByTestId('drawer-overlay')).toBeNull()
+    await userEvent.click(screen.getByLabelText('Mở menu'))
+    expect(screen.getByTestId('drawer-overlay')).toBeTruthy()
+  })
+
 })

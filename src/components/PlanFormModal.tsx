@@ -92,7 +92,7 @@ export default function PlanFormModal({ plan, readOnly = false, lookups, onClose
           {(error || lookupError || hold.error) && <p role="alert" className="rounded-card border border-danger-line bg-danger-soft p-2 text-danger" data-testid="plan-error">{error || lookupError || hold.error}</p>}
         </fieldset>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-stone-200 bg-surface px-4 py-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-stone-200 bg-surface px-4 py-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:[&_button]:min-h-12 max-md:[&>button]:flex-1">
           {!readOnly && <span className="mr-auto hidden text-sm text-muted sm:inline">Ctrl+Enter để lưu</span>}
           <Button onClick={requestClose} data-testid="plan-cancel">{readOnly ? 'Đóng' : 'Hủy'}</Button>
           {!readOnly && (

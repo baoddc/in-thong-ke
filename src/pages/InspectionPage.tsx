@@ -7,7 +7,7 @@ import { rpcCount, rpcList } from '../lib/listRpc'
 import { useListPage, type Fetcher } from '../lib/useListPage'
 import type { InspectionForm } from '../lib/useInspectionForm'
 import { useShortcuts } from '../lib/useShortcuts'
-import { isBelowMd, isSmallScreen, usePersistentToggle } from '../lib/usePersistentToggle'
+import { isBelowMd, usePersistentToggle } from '../lib/usePersistentToggle'
 import { AuditCell } from '../components/AuditInfo'
 import type { InlineControls } from '../components/ui/InlineEntryRow'
 import InspectionFormModal from '../components/InspectionFormModal'
@@ -108,7 +108,7 @@ export default function InspectionPage() {
       setSavingAll(false)
     }
   }
-  const [filtersOpen, setFiltersOpen, toggleFilters] = usePersistentToggle('inspection:filters', () => !isSmallScreen())
+  const [filtersOpen, setFiltersOpen, toggleFilters] = usePersistentToggle('inspection:filters', () => true)
   const showFilters = useCallback(() => setFiltersOpen(true), [setFiltersOpen])
   useShortcuts(openNew, searchRef, showFilters)
 
@@ -153,7 +153,7 @@ export default function InspectionPage() {
         )
       },
     },
-    { key: 'date', header: 'Ngày xuất', sort: 'export_date', nowrap: true, render: (r) => formatDate(r.export_date) },
+    { key: 'date', header: 'Ngày xuất', sort: 'export_date', nowrap: true, mobile: 'primary', render: (r) => formatDate(r.export_date) },
     {
       key: 'tk', header: 'Số phiếu TK', sort: 'tk_number', nowrap: true, mobile: 'title',
       render: (r) => (
@@ -168,21 +168,21 @@ export default function InspectionPage() {
       ),
     },
     { key: 'order', header: 'Số lệnh VC', nowrap: true, render: (r) => r.transport_order_no },
-    { key: 'slip', header: 'Số phiếu xuất kho', sort: 'warehouse_slip_no', nowrap: true, render: (r) => r.warehouse_slip_no },
+    { key: 'slip', header: 'Số phiếu xuất kho', sort: 'warehouse_slip_no', nowrap: true, mobile: 'primary', render: (r) => r.warehouse_slip_no },
     { key: 'ccode', header: 'Mã CT', sort: 'construction_code', nowrap: true, render: (r) => r.construction_code },
     { key: 'cname', header: 'Tên công trình', sort: 'construction_name', w: 'min-w-[10rem]', clamp: true, render: (r) => r.construction_name },
     { key: 'item', header: 'Hạng mục', w: 'min-w-[8rem]', clamp: true, render: (r) => r.work_item },
     { key: 'from', header: 'Đơn vị giao hàng', w: 'min-w-[9rem]', clamp: true, render: (r) => r.delivery_unit_name },
     { key: 'to', header: 'Đơn vị nhận hàng', w: 'min-w-[9rem]', clamp: true, render: (r) => r.receiving_unit_name },
     { key: 'etype', header: 'Loại hình xuất', sort: 'export_type_name', nowrap: true, render: (r) => <Badge name={r.export_type_name} /> },
-    { key: 'product', header: 'Mặt hàng', sort: 'product_name', nowrap: true, render: (r) => <Badge name={r.product_name} /> },
+    { key: 'product', header: 'Mặt hàng', sort: 'product_name', nowrap: true, mobile: 'primary', render: (r) => <Badge name={r.product_name} /> },
     { key: 'unit', header: 'ĐVT', nowrap: true, render: (r) => r.unit_name },
     { key: 'qty', header: 'Số lượng xuất (PCS)', sort: 'quantity', numeric: true, render: (r) => formatNumber(r.quantity) },
-    { key: 'weight', header: 'Tổng khối lượng (kg)', sort: 'total_weight_kg', numeric: true, render: (r) => formatNumber(r.total_weight_kg) },
+    { key: 'weight', header: 'Tổng khối lượng (kg)', sort: 'total_weight_kg', numeric: true, mobile: 'primary', render: (r) => formatNumber(r.total_weight_kg) },
     { key: 'shipper', header: 'NV xuất hàng', nowrap: true, render: (r) => <PersonChip name={r.shipper_name} /> },
     { key: 'vehicle', header: 'Số xe', nowrap: true, render: (r) => r.vehicle_name },
     { key: 'driver', header: 'Tên tài xế/ phụ xe', nowrap: true, render: (r) => r.driver_name },
-    { key: 'carrier', header: 'Nhà xe', nowrap: true, render: (r) => r.carrier_name },
+    { key: 'carrier', header: 'Nhà xe', nowrap: true, mobile: 'primary', render: (r) => r.carrier_name },
     { key: 'note', header: 'Ghi chú', w: 'min-w-[16rem]', clamp: true, render: (r) => r.note },
     { key: 'audit', header: 'Người tạo / sửa', nowrap: true, render: (r) => <AuditCell row={r} /> },
   ]
@@ -195,7 +195,7 @@ export default function InspectionPage() {
       <PageHeader title="Bảng kiểm chi tiết" description="Từng mặt hàng trên mỗi phiếu xuất kho">
         <PanelToggle controls="inspection-filters" open={filtersOpen} onToggle={toggleFilters} openLabel="Ẩn bộ lọc" closedLabel="Hiện bộ lọc" badge={activeCount} badgeLabel="Bộ lọc" testId="toggle-filters" />
         {!filtersOpen && filtered && <Button size="sm" icon="close" onClick={clearFilters} aria-label="Xóa lọc" title="Xóa lọc" data-testid="clear-filters-hidden"><span className="hidden sm:inline">Xóa lọc</span></Button>}
-        {!viewer && <Button variant="primary" size="sm" icon="plus" onClick={openNew} title="Thêm dòng (phím N)" data-testid="add-inspection">Thêm dòng</Button>}
+        {!viewer && <Button variant="primary" size="sm" icon="plus" onClick={openNew} className="max-md:hidden" title="Thêm dòng (phím N)" data-testid="add-inspection">Thêm dòng</Button>}
         {inline && (
           <>
             <Button variant="primary" size="sm" disabled={inlineBusy || savingAll} onClick={() => (newRows.length > 1 ? void saveAll() : void newRows[0].ctl.current?.save())} data-testid="header-save">
