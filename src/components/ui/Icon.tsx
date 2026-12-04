@@ -26,6 +26,7 @@ export const ICONS = {
   down: 'M6 9l6 6 6-6',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  key: 'M15.5 7.5a4 4 0 1 1-1.06 3.82L4 21H2v-3l2-2h2v-2h2l1.82-1.82A4 4 0 0 1 15.5 7.5zM17 7h.01',
 } as const
 
 export type IconName = keyof typeof ICONS

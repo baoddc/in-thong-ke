@@ -28,6 +28,7 @@ import { ROLE_LABEL } from './lib/auth'
 import Button from './components/ui/Button'
 import Avatar from './components/ui/Avatar'
 import AvatarDialog from './components/AvatarDialog'
+import { ChangePasswordModal } from './components/UserModals'
 import { PresenceProvider } from './lib/presence'
 import { OnlineUsers } from './components/PresenceViews'
 
@@ -90,6 +91,7 @@ function LayoutBody({ email }: { email: string }) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [drawer, setDrawer] = useState(false) // ngăn kéo trên màn hình nhỏ
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [pwOpen, setPwOpen] = useState(false)
   const showLabels = !collapsed || drawer // ngăn kéo luôn hiện nhãn
 
   useEffect(() => {
@@ -198,6 +200,10 @@ function LayoutBody({ email }: { email: string }) {
               <p className="truncate text-sm text-white" data-testid="user-name" title={displayName}>{displayName}</p>
               {profile && <span className={`mt-0.5 inline-block rounded px-1.5 text-xs font-medium ${profile.role === 'root' ? 'bg-amber-400 font-bold text-slate-900' : 'bg-white/20 text-white'}`} data-testid="user-role">{ROLE_LABEL[profile.role]}</span>}
             </div>
+            <button type="button" onClick={() => setPwOpen(true)} title="Đổi mật khẩu" aria-label="Đổi mật khẩu" data-testid="change-pw-button"
+              className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-200 transition duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+              <Icon name="key" size={18} />
+            </button>
           </div>
         )}
         {showLabels && <p className="mt-2 px-2 text-[11px] font-semibold tracking-widest text-slate-300" aria-hidden="true">MENU</p>}
@@ -232,6 +238,7 @@ function LayoutBody({ email }: { email: string }) {
         <Outlet />
       </main>
 
+      {pwOpen && <ChangePasswordModal email={email} onClose={() => setPwOpen(false)} />}
       {avatarOpen && profile && <AvatarDialog userId={profile.id} name={displayName} path={profile.avatar_path} onClose={() => setAvatarOpen(false)} />}
     </div>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { MAX_PASSWORD, MIN_PASSWORD, ROLE_LABEL, randomPassword, type Role } from '../lib/auth'
 import { callAdmin, messageOf, type AdminUser } from '../lib/useAdminUsers'
+import { supabase } from '../lib/supabase'
 import Button from './ui/Button'
 import Icon from './ui/Icon'
 import { Field, Input, Select } from './ui/Input'
@@ -223,6 +224,62 @@ export function ResetPasswordModal({ user, onClose, onDone }: { user: AdminUser;
       <p className="text-gray-700">Người dùng <b>{user.full_name}</b> sẽ đăng nhập bằng mật khẩu mới này.</p>
       <PasswordField value={password} onChange={setPassword} error={pwError} testId="user-reset" />
       <ErrorBox message={error} testId="user-reset-error" />
+    </Shell>
+  )
+}
+
+/** Người dùng tự đổi mật khẩu của mình. Xác minh mật khẩu hiện tại bằng một lần đăng nhập lại (sai thì phiên đang dùng không bị ảnh hưởng). */
+export function ChangePasswordModal({ email, onClose }: { email: string; onClose: () => void }) {
+  const toast = useToast()
+  const [cur, setCur] = useState('')
+  const [pw, setPw] = useState('')
+  const [pw2, setPw2] = useState('')
+  const [show, setShow] = useState(false)
+  const [err, setErr] = useState<{ cur?: string; pw?: string; pw2?: string; form?: string }>({})
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (busy) return
+    const v = {
+      cur: cur ? '' : 'Nhập mật khẩu hiện tại.',
+      pw: validatePassword(pw) || (pw === cur ? 'Mật khẩu mới phải khác mật khẩu hiện tại.' : ''),
+      pw2: pw2 === pw ? '' : 'Mật khẩu nhập lại không khớp.',
+    }
+    setErr(v)
+    if (v.cur || v.pw || v.pw2) return
+    setBusy(true)
+    const check = await supabase.auth.signInWithPassword({ email, password: cur })
+    if (check.error) {
+      setBusy(false)
+      setErr({ cur: check.error.status === 429 ? 'Bạn thử quá nhiều lần. Vui lòng chờ ít phút rồi thử lại.' : 'Mật khẩu hiện tại không đúng.' })
+      return
+    }
+    const { error } = await supabase.auth.updateUser({ password: pw })
+    setBusy(false)
+    if (error) {
+      setErr({ form: error.code === 'same_password' ? 'Mật khẩu mới phải khác mật khẩu cũ.' : `Không đổi được mật khẩu: ${error.message}` })
+      return
+    }
+    toast.success('Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.')
+    onClose()
+  }
+
+  const type = show ? 'text' : 'password'
+  return (
+    <Shell title="Đổi mật khẩu" onClose={onClose} busy={busy} testId="change-pw" onSubmit={submit}
+      footer={<><Button onClick={onClose} disabled={busy} data-testid="change-pw-cancel">Hủy</Button><Button type="submit" variant="primary" disabled={busy} data-testid="change-pw-submit">{busy ? 'Đang đổi...' : 'Đổi mật khẩu'}</Button></>}>
+      <Field label="Mật khẩu hiện tại" error={err.cur}>
+        <Input type={type} autoComplete="current-password" value={cur} aria-invalid={!!err.cur} onChange={(e) => setCur(e.target.value)} data-testid="change-pw-current" />
+      </Field>
+      <Field label="Mật khẩu mới" error={err.pw} hint={`Ít nhất ${MIN_PASSWORD} ký tự`}>
+        <Input type={type} autoComplete="new-password" value={pw} aria-invalid={!!err.pw} onChange={(e) => setPw(e.target.value)} data-testid="change-pw-new" />
+      </Field>
+      <Field label="Nhập lại mật khẩu mới" error={err.pw2}>
+        <Input type={type} autoComplete="new-password" value={pw2} aria-invalid={!!err.pw2} onChange={(e) => setPw2(e.target.value)} data-testid="change-pw-again" />
+      </Field>
+      <Button size="sm" onClick={() => setShow((s) => !s)} aria-pressed={show} data-testid="change-pw-toggle">{show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}</Button>
+      <ErrorBox message={err.form ?? ''} testId="change-pw-error" />
     </Shell>
   )
 }
