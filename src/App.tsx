@@ -262,7 +262,7 @@ function LayoutBody({ email }: { email: string }) {
       {fab && !viewer && (
         <button type="button" aria-label={fab.label} title={fab.label} data-testid="fab-add"
           onClick={() => document.querySelector<HTMLButtonElement>(`[data-testid="${fab.testid}"]`)?.click()}
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-black/40 transition duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 md:hidden print:hidden [body:has(dialog[open])_&]:hidden">
+          className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-black/40 transition duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 md:hidden print:hidden [body:has(dialog[open])_&]:hidden">
           <Icon name="plus" size={28} />
         </button>
       )}
