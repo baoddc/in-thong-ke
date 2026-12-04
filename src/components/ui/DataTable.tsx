@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { SortDir } from '../../lib/listQuery'
 import { useColumnWidths } from '../../lib/useColumnWidths'
+import { BELOW_MD_MQ } from '../../lib/mobileQuery'
 import Button from './Button'
 import Icon from './Icon'
 
@@ -17,7 +18,7 @@ export type Column<T> = {
   mobile?: 'title' | 'actions' | 'primary' | 'field' | 'hide'
 }
 
-const MQ = '(max-width: 767px)'
+const MQ = BELOW_MD_MQ
 const subscribe = (cb: () => void) => {
   const m = typeof window.matchMedia === 'function' ? window.matchMedia(MQ) : null
   m?.addEventListener?.('change', cb)

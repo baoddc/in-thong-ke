@@ -75,7 +75,7 @@ describe('InspectionPage', () => {
     h.countError = { message: 'boom' }
     renderPage()
     await screen.findByTestId('row-9')
-    expect(h.rpcCalls[0]).toMatchObject({ p_sort: 'created_at', p_desc: true, p_limit: 50, p_offset: 0 })
+    expect(h.rpcCalls[0]).toMatchObject({ p_sort: 'export_date', p_desc: true, p_limit: 50, p_offset: 0 })
     expect(h.countCalls[0]).toEqual({ p_q: null, p_from: null, p_to: null })
     expect(screen.queryByTestId('page-total')).toBeNull()
     expect(screen.queryByTestId('page-count')).toBeNull()
@@ -114,7 +114,7 @@ describe('InspectionPage', () => {
   it('T-075: chỉ còn tìm nhanh + khoảng ngày; không còn lọc loại hình xuất/mặt hàng/công trình/đơn vị nhận; tham số cũ trên URL bị bỏ qua', async () => {
     renderPage('/?q=49001&type=3&product=5&cons=77&recv=8&from=&to=')
     await screen.findByTestId('row-9')
-    expect(h.rpcCalls[0]).toEqual({ p_q: '49001', p_from: null, p_to: null, p_sort: 'created_at', p_desc: true, p_limit: 50, p_offset: 0 })
+    expect(h.rpcCalls[0]).toEqual({ p_q: '49001', p_from: null, p_to: null, p_sort: 'export_date', p_desc: true, p_limit: 50, p_offset: 0 })
     expect(h.countCalls[0]).toEqual({ p_q: '49001', p_from: null, p_to: null })
     for (const id of ['filter-type', 'filter-product', 'filter-construction', 'filter-receiving']) expect(screen.queryByTestId(id)).toBeNull()
     await userEvent.click(screen.getByTestId('toggle-filters')) // ẩn bộ lọc → hiện số bộ lọc đang bật

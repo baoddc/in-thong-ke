@@ -37,7 +37,7 @@ import type { PlanRow } from '../types/plan'
 
 const CFG: ListConfig = {
   sorts: ['created_at', 'export_date', 'tk_number', 'transport_order_no'],
-  defaultSort: 'created_at', defaultDir: 'desc', descFirst: ['created_at', 'export_date'],
+  defaultSort: 'export_date', defaultDir: 'desc', descFirst: ['created_at', 'export_date'],
   filterCols: {}, defaultToday: true,
 }
 // Dữ liệu trang qua RPC (planning nhanh, kèm tên người tạo/sửa — D-017) + đếm qua RPC cùng bộ lọc (D-021), chạy song song.

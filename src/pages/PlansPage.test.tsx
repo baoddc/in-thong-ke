@@ -151,7 +151,7 @@ describe('PlansPage', () => {
     total = 16500
     renderPage()
     await screen.findByTestId('plan-table')
-    expect(rpcCalls[0]).toEqual({ p_q: null, p_from: null, p_to: null, p_sort: 'created_at', p_desc: true, p_limit: 50, p_offset: 0 })
+    expect(rpcCalls[0]).toEqual({ p_q: null, p_from: null, p_to: null, p_sort: 'export_date', p_desc: true, p_limit: 50, p_offset: 0 })
     expect(countCalls[0]).toEqual({ p_q: null, p_from: null, p_to: null }) // đếm qua RPC, cùng bộ lọc, chạy song song với RPC dữ liệu
     expect((screen.getByTestId('page-input') as HTMLInputElement).value).toBe('1')
     expect(screen.getByTestId('page-count').textContent).toBe('/330')

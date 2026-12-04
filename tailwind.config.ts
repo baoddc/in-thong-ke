@@ -1,11 +1,17 @@
 import type { Config } from 'tailwindcss'
 import colors from 'tailwindcss/colors'
+import plugin from 'tailwindcss/plugin'
+
+// Bản máy tính (md) chỉ khi cửa sổ ≥768px VÀ màn hình vật lý ≥601px: điện thoại bật "Trang cho máy tính" (cửa sổ ~980px) vẫn ở giao diện điện thoại.
+// Khi sửa, đổi cả src/lib/mobileQuery.ts và @media trong src/index.css và index.html.
+const MD = '(min-width: 768px) and (min-device-width: 601px)'
 
 // Bộ token dùng chung. Thương hiệu Đại Dũng: đỏ (logo ~#E31E24). Nền nút dùng sắc đậm hơn (#C8102E) để chữ trắng đạt WCAG AA (~5,9:1).
 // primary = hành động chính, accent = thông tin (xanh dương), danger = xóa/lỗi, success, muted = chữ phụ, line = viền ô nhập, surface = nền trang.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    screens: { sm: '640px', md: { raw: MD }, lg: '1024px', xl: '1280px', '2xl': '1536px' },
     extend: {
       colors: {
         primary: { DEFAULT: '#C8102E', dark: '#A30D25', soft: '#FEF1F2', line: '#F4B6BE', brand: '#E31E24' },
@@ -38,6 +44,6 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [plugin(({ addVariant }) => addVariant('max-md', `@media not all and ${MD}`))],
 } satisfies Config
 

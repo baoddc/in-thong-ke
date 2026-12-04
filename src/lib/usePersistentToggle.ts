@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { BELOW_MD_MQ } from './mobileQuery'
 
 const KEY = 'tk:ui:'
 
@@ -13,7 +14,7 @@ const read = (key: string): boolean | null => {
 export const isSmallScreen = () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
 
 /** Dưới breakpoint md (768px): bảng nhiều cột không nhập được trực tiếp → "Thêm" mở modal. */
-export const isBelowMd = () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches
+export const isBelowMd = () => typeof window.matchMedia === 'function' && window.matchMedia(BELOW_MD_MQ).matches
 
 /**
  * Bật/tắt có nhớ trong localStorage theo `key`. Chưa có giá trị lưu → `getDefault()`; chỉ ghi khi người dùng đổi.
