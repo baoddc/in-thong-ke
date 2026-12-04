@@ -76,4 +76,13 @@ describe('PrintSheet', () => {
     expect(note.value).toBe('Cân lại tại kho')
     expect(screen.getByTestId('print-total-weight').textContent).toBe('933,48')
   })
+  it('có ghi chú → cột Ghi chú rộng 18% (cân đối, ghi chú dài không kéo dòng quá cao); không có → giữ 7%; tổng bề rộng 100%', () => {
+    const widths = () => Array.from(screen.getByTestId('print-table').querySelectorAll('col')).map((c) => parseFloat((c as HTMLElement).style.width))
+    render(<PrintSheet plan={plan} rows={[row({ note: null })]} />)
+    expect(widths()[12]).toBe(7)
+    cleanup()
+    render(<PrintSheet plan={plan} rows={[row({ note: 'Khối lượng cân hàng thực tế: 7507KG, lệch so với PKL là -250KG' }), row({ id: 2, note: null })]} />)
+    expect(widths()[12]).toBe(18)
+    expect(Math.round(widths().reduce((a, b) => a + b, 0))).toBe(100)
+  })
 })

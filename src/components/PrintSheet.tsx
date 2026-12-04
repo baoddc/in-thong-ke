@@ -7,6 +7,8 @@ import type { InspectionRow } from '../types/inspection'
 
 const HEADERS = ['', 'Ngày', 'Số phiếu xuất kho', 'Loại hình xuất', 'Mã CT', 'Tên công trình', 'Hạng mục', 'Đơn vị Nhận/ Gia Công', 'ĐVT', 'Số lượng', 'Khối lượng (kg)', 'Mặt hàng', 'Ghi chú']
 const WIDTHS = [3, 8.5, 9.5, 9, 7, 13.5, 7, 8, 4, 6, 8, 9, 7] // % bề rộng cột, tổng 100
+// Có ghi chú: nới cột Ghi chú (7 → 18%) bằng cách thu nhẹ các cột khác, để ghi chú dài không kéo dòng cao bất thường
+const WIDTHS_NOTE = [3, 7.5, 8.5, 8, 7, 11, 5, 7, 4, 6, 7.5, 7.5, 18]
 const cell = 'border border-gray-500 px-0.5 py-0.5 align-middle break-words'
 const blue = 'text-blue-900'
 // Ô cao theo nội dung: chữ dài tự xuống dòng, dòng bảng dãn theo (field-sizing chưa có ở mọi trình duyệt nên tự đặt chiều cao)
@@ -18,6 +20,7 @@ const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap b
 export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: InspectionRow[] }) {
   const shipper = pickShipper(plan).toUpperCase()
   const driver = (plan.driver?.name ?? '').toUpperCase()
+  const hasNote = rows.some((r) => r.note?.trim())
   const [totalNote, setTotalNote] = useState('')
   const [scaleKg, setScaleKg] = useState('')
   const info = (label: string, value: string, id: string) => (
@@ -45,7 +48,7 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
       </div>
 
       <table className="w-full table-fixed border-collapse text-[7.5pt] leading-tight" data-testid="print-table">
-        <colgroup>{WIDTHS.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
+        <colgroup>{(hasNote ? WIDTHS_NOTE : WIDTHS).map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
         <thead>
           <tr>{HEADERS.map((h, i) => <th key={i} className={`${cell} bg-green-100 ${blue} text-[7pt] font-bold text-center`}>{h}</th>)}</tr>
         </thead>
@@ -64,14 +67,14 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
               <td className={`${cell} text-center`}>{formatFixed2(r.quantity)}</td>
               <td className={`${cell} text-center`}>{formatFixed2(r.total_weight_kg)}</td>
               <td className={`${cell} text-center`}>{r.product_name}</td>
-              <td className={`${cell} break-words`}>{r.note}</td>
+              <td className={`${cell} break-words text-[7pt] leading-snug`}>{r.note}</td>
             </tr>
           ))}
           <tr className="break-inside-avoid h-8">
             <td colSpan={8} className={`${cell} text-center text-[8pt] font-bold`}>TỔNG KHỐI LƯỢNG PHIẾU XUẤT:</td>
             <td className={cell} />
-            <td className={`${cell} text-center font-bold`} data-testid="print-total-qty">{formatFixed2(sumField(rows, 'quantity'))}</td>
-            <td className={`${cell} text-center font-bold`} data-testid="print-total-weight">{formatFixed2(sumField(rows, 'total_weight_kg'))}</td>
+            <td className={`${cell} text-center font-bold whitespace-nowrap`} data-testid="print-total-qty">{formatFixed2(sumField(rows, 'quantity'))}</td>
+            <td className={`${cell} text-center font-bold whitespace-nowrap`} data-testid="print-total-weight">{formatFixed2(sumField(rows, 'total_weight_kg'))}</td>
             <td colSpan={2} className={cell}>
               <textarea rows={1} aria-label="Ghi chú dòng tổng khối lượng" placeholder="Gõ để thêm" value={totalNote} onChange={(e) => { setTotalNote(e.target.value); grow(e.target) }} className={editable} data-testid="print-total-note" />
             </td>
