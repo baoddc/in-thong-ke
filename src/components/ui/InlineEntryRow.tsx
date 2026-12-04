@@ -63,7 +63,7 @@ export default function InlineEntryRow({ columnKeys, cells, error, busy, dirty, 
           else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !e.ctrlKey && !e.altKey) moveCell(e)
         }}>
         {columnKeys.map((k, i) => (
-          <td key={k} title={cellTitle?.(k)} onFocus={() => onFocusCell?.(k)} className={`px-2 py-1.5 align-top ${i === 0 ? 'sticky left-0 bg-inherit' : ''} ${k === 'actions' ? 'whitespace-nowrap' : 'min-w-[9rem]'}`}>
+          <td key={k} title={cellTitle?.(k)} onFocus={() => onFocusCell?.(k)} className={`px-2 py-1.5 align-top ${i === 0 ? 'sticky left-0 z-[5] bg-amber-50 shadow-[1px_0_0_0_rgb(231_229_228)]' : ''} ${k === 'actions' ? 'whitespace-nowrap' : 'min-w-[9rem]'}`}>
             {k === 'actions' ? (
               <span className="inline-flex items-center gap-0.5">
                 <Button variant="primary" size="sm" disabled={busy} onClick={onSave} data-testid={`${testId}-save`}>{saveLabel}</Button>

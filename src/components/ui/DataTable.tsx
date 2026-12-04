@@ -159,7 +159,7 @@ export default function DataTable<T>({ columns, rows, rowKey, rowTestId, loading
             ? Array.from({ length: SKELETON_ROWS }, (_, r) => (
               <tr key={r} className="border-t border-stone-100">
                 {columns.map((c, i) => (
-                  <td key={c.key} className={`px-2.5 py-2.5 ${i === 0 ? 'sticky left-0 bg-white' : ''}`}>
+                  <td key={c.key} className={`px-2.5 py-2.5 ${i === 0 ? 'sticky left-0 z-[5] bg-white' : ''}`}>
                     <div className={`h-4 animate-pulse rounded bg-stone-200 ${WIDTHS[(r + i) % WIDTHS.length]}`} />
                   </td>
                 ))}
@@ -170,7 +170,7 @@ export default function DataTable<T>({ columns, rows, rowKey, rowTestId, loading
                 {columns.map((c, i) => {
                   const content = c.render(r)
                   return (
-                    <td key={c.key} style={fixed(c.key)} className={`px-2.5 py-1.5 align-middle ${i === 0 ? 'sticky left-0 bg-inherit font-medium' : ''} ${c.numeric ? 'text-right' : ''} ${c.nowrap || c.numeric ? 'whitespace-nowrap' : ''} ${c.w ?? ''} ${widths[c.key] ? 'overflow-hidden text-ellipsis' : ''}`}>
+                    <td key={c.key} style={fixed(c.key)} className={`px-2.5 py-1.5 align-middle ${i === 0 ? 'sticky left-0 z-[5] bg-inherit font-medium' : ''} ${c.numeric ? 'text-right' : ''} ${c.nowrap || c.numeric ? 'whitespace-nowrap' : ''} ${c.w ?? ''} ${widths[c.key] ? 'overflow-hidden text-ellipsis' : ''}`}>
                       {c.clamp ? <div className={`line-clamp-2 break-words ${widths[c.key] ? '' : 'max-w-[22rem]'}`} title={typeof content === 'string' ? content : undefined}>{content}</div> : content}
                     </td>
                   )
