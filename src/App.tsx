@@ -181,7 +181,7 @@ function LayoutBody({ email }: { email: string }) {
 
   return (
     // Từ md: khung đúng bằng màn hình, không cuộn cả trang — bảng tự cuộn bên trong; khi in thì trả về dòng chảy bình thường.
-    <div className="relative min-h-screen bg-surface text-gray-900 md:app-bg md:flex md:h-dvh md:min-h-0 md:gap-3 md:overflow-hidden md:p-3 print:block print:h-auto print:overflow-visible print:bg-transparent print:p-0">
+    <div className="relative min-h-screen bg-surface text-gray-900 md:app-bg md:flex md:h-dvh md:min-h-0 md:gap-3 md:overflow-hidden md:p-3 print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-transparent print:p-0">
       <header className="sticky top-0 z-20 flex items-center gap-2.5 border-b-2 border-primary-brand bg-slate-900/95 px-3 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-white backdrop-blur md:hidden print:hidden" data-testid="topbar">
         <img src="/logo-daidung.png" alt="" className="h-8 w-8 shrink-0 rounded-md bg-white object-contain p-0.5" />
         <p className="min-w-0 truncate text-base font-bold leading-tight" data-testid="topbar-title">{pageTitle}</p>

@@ -163,6 +163,7 @@ describe('Layout sidebar', () => {
     expect(root.className).toMatch(/\bmd:h-dvh\b/)
     expect(root.className).toMatch(/\bmd:overflow-hidden\b/)
     expect(root.className).toMatch(/\bprint:h-auto\b/)
+    expect(root.className).toMatch(/\bprint:min-h-0\b/) // min-h-screen + lề in tràn ra trang trống
     expect(main.className).toMatch(/\bmd:overflow-y-auto\b/)
     expect(root.className).not.toMatch(/(^|\s)(h-dvh|overflow-hidden)(\s|$)/) // không khóa cuộn ở mobile
   })

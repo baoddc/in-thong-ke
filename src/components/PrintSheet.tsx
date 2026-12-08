@@ -57,7 +57,7 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
             <tr key={r.id} className="break-inside-avoid" data-testid={`print-row-${r.id}`}>
               <td className={`${cell} text-center`}>{i + 1}</td>
               <td className={`${cell} text-center whitespace-nowrap text-[7pt]`}>{formatDate(r.export_date)}</td>
-              <td className={`${cell} text-center whitespace-nowrap text-[7pt]`}>{r.warehouse_slip_no}</td>
+              <td className={`${cell} text-center break-all text-[7pt]`}>{r.warehouse_slip_no}</td>
               <td className={`${cell} text-center`}>{r.export_type_name}</td>
               <td className={`${cell} text-center break-words`}>{r.construction_code}</td>
               <td className={`${cell} break-words`}>{r.construction_name}</td>
