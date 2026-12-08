@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { formatDate } from '../lib/format'
 import { pickShipper } from '../lib/plans'
 import { carrierList, countSlips, formatDateTime, formatFixed2, sumField } from '../lib/printSummary'
@@ -14,6 +14,11 @@ const blue = 'text-blue-900'
 // Ô cao theo nội dung: chữ dài tự xuống dòng, dòng bảng dãn theo (field-sizing chưa có ở mọi trình duyệt nên tự đặt chiều cao)
 const grow = (el: HTMLTextAreaElement) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
 // Ô gõ thêm trước khi in (không lưu vào hệ thống): trên màn hình có nền vàng nhạt + viền gạch để biết là ô sửa được; khi in thành chữ thường.
+const MIN_COL = 3 // % — cột không hẹp hơn mức này
+const MIN_ROW = 16 // px
+const nearBottom = (e: ReactPointerEvent<HTMLElement>) => Math.abs(e.currentTarget.getBoundingClientRect().bottom - e.clientY) <= 5
+// Tay nắm kéo cột: chỉ có trên màn hình, không in. Kéo dòng: chuột ở sát mép dưới dòng, ở bất kỳ ô nào.
+const colGrip = 'absolute right-0 top-0 z-10 h-full w-1.5 translate-x-1/2 cursor-col-resize touch-none hover:bg-blue-400/60 print:hidden'
 const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap break-words leading-snug bg-amber-50 border border-dashed border-amber-400 rounded-sm px-0.5 text-center font-bold outline-none focus:bg-amber-100 placeholder:font-normal placeholder:text-amber-700/60 print:bg-transparent print:border-0 print:placeholder-transparent'
 
 // Bản in "Thống kê bàn giao phiếu xuất kho" theo mẫu mau-phieu-in.pdf (A4 đứng, vùng in 194mm).
@@ -23,6 +28,37 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
   const hasNote = rows.some((r) => r.note?.trim())
   const [totalNote, setTotalNote] = useState('')
   const [scaleKg, setScaleKg] = useState('')
+  const baseW = hasNote ? WIDTHS_NOTE : WIDTHS
+  const [widths, setWidths] = useState<number[]>(baseW)
+  const [heights, setHeights] = useState<Record<string, number>>({})
+  const tableRef = useRef<HTMLTableElement>(null)
+  // Kéo mép phải cột i: cột i rộng ra bao nhiêu thì cột kế bên hẹp đi bấy nhiêu → tổng luôn 100%, vừa khổ giấy.
+  const dragCol = (i: number) => (e: ReactPointerEvent) => {
+    e.preventDefault()
+    const total = tableRef.current?.getBoundingClientRect().width || 1
+    const x0 = e.clientX, start = widths
+    const move = (ev: PointerEvent) => {
+      const d = Math.max(MIN_COL - start[i], Math.min(start[i + 1] - MIN_COL, ((ev.clientX - x0) / total) * 100))
+      setWidths(start.map((v, k) => (k === i ? v + d : k === i + 1 ? v - d : v)))
+    }
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
+  // Kéo mép dưới dòng: đặt chiều cao tối thiểu của dòng (bản xem trước có thể thu nhỏ bằng zoom nên quy về px thật).
+  const dragRow = (key: string) => (e: ReactPointerEvent) => {
+    e.preventDefault()
+    const tr = (e.currentTarget as HTMLElement).closest('tr'), t = tableRef.current
+    if (!tr || !t) return
+    const scale = t.getBoundingClientRect().width / t.offsetWidth || 1
+    const y0 = e.clientY, h0 = tr.offsetHeight
+    const move = (ev: PointerEvent) => setHeights((h) => ({ ...h, [key]: Math.max(MIN_ROW, h0 + (ev.clientY - y0) / scale) }))
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
+  const rowEdge = (key: string) => ({
+    onPointerMove: (e: ReactPointerEvent<HTMLTableRowElement>) => { e.currentTarget.style.cursor = nearBottom(e) ? 'row-resize' : '' },
+    onPointerDown: (e: ReactPointerEvent<HTMLTableRowElement>) => { if (nearBottom(e)) dragRow(key)(e) },
+  })
   const info = (label: string, value: string, id: string) => (
     <p>{label} <b data-testid={id}>{value}</b></p>
   )
@@ -47,14 +83,23 @@ export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: Inspec
         </div>
       </div>
 
-      <table className="w-full table-fixed border-collapse text-[7.5pt] leading-tight" data-testid="print-table">
-        <colgroup>{(hasNote ? WIDTHS_NOTE : WIDTHS).map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
+      <p className="mb-1 flex items-center gap-2 text-[8pt] text-gray-500 print:hidden" data-testid="print-resize-hint">
+        Kéo mép cột (ở tiêu đề) hoặc mép dưới dòng (ở bất kỳ ô nào) để chỉnh cỡ — các cột luôn vừa khổ giấy.
+        <button type="button" onClick={() => { setWidths(baseW); setHeights({}) }} className="rounded border border-gray-300 px-1.5 py-0.5 text-gray-700 hover:bg-gray-100" data-testid="print-resize-reset">Đặt lại cỡ</button>
+      </p>
+      <table ref={tableRef} className="w-full table-fixed border-collapse text-[7.5pt] leading-tight" data-testid="print-table">
+        <colgroup>{widths.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
         <thead>
-          <tr>{HEADERS.map((h, i) => <th key={i} className={`${cell} bg-green-100 ${blue} text-[7pt] font-bold text-center`}>{h}</th>)}</tr>
+          <tr style={heights.head ? { height: heights.head } : undefined} {...rowEdge('head')}>{HEADERS.map((h, i) => (
+            <th key={i} className={`${cell} relative bg-green-100 ${blue} text-[7pt] font-bold text-center`}>
+              {h}
+              {i < HEADERS.length - 1 && <span role="separator" aria-label={`Kéo đổi độ rộng cột ${h || 'STT'}`} className={colGrip} onPointerDown={(e) => { e.stopPropagation(); dragCol(i)(e) }} data-testid={`col-grip-${i}`} />}
+            </th>
+          ))}</tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.id} className="break-inside-avoid" data-testid={`print-row-${r.id}`}>
+            <tr key={r.id} className="break-inside-avoid" style={heights[r.id] ? { height: heights[r.id] } : undefined} data-testid={`print-row-${r.id}`} {...rowEdge(String(r.id))}>
               <td className={`${cell} text-center`}>{i + 1}</td>
               <td className={`${cell} text-center whitespace-nowrap text-[7pt]`}>{formatDate(r.export_date)}</td>
               <td className={`${cell} text-center break-all text-[7pt]`}>{r.warehouse_slip_no}</td>

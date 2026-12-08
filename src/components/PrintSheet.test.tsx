@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // T-025 (tester): bản in - tổng, "Tổng số phiếu", ô trống, chuỗi rất dài/ký tự đặc biệt.
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import PrintSheet from './PrintSheet'
@@ -84,5 +84,29 @@ describe('PrintSheet', () => {
     render(<PrintSheet plan={plan} rows={[row({ note: 'Khối lượng cân hàng thực tế: 7507KG, lệch so với PKL là -250KG' }), row({ id: 2, note: null })]} />)
     expect(widths()[12]).toBe(18)
     expect(Math.round(widths().reduce((a, b) => a + b, 0))).toBe(100)
+  })
+
+  it('kéo mép cột: tổng độ rộng không đổi (vừa khổ giấy), cột không hẹp quá 3%; "Đặt lại cỡ" trả về mặc định', () => {
+    const { container } = render(<PrintSheet plan={plan} rows={[row({ id: 1 })]} />)
+    const widths = () => [...container.querySelectorAll('col')].map((c) => parseFloat((c as HTMLElement).style.width))
+    const before = widths()
+    fireEvent.pointerDown(screen.getByTestId('col-grip-1'), { clientX: 0 })
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 5 })) // jsdom: bề rộng bảng = 0 → kéo rất mạnh, bị chặn bởi mức tối thiểu
+    fireEvent(window, new MouseEvent('pointerup'))
+    const after = widths()
+    const sum = (a: number[]) => a.reduce((x, y) => x + y, 0)
+    expect(sum(after)).toBeCloseTo(sum(before))
+    expect(after[1]).toBeGreaterThan(before[1])
+    expect(after[2]).toBeCloseTo(3)
+    fireEvent.click(screen.getByTestId('print-resize-reset'))
+    expect(widths()).toEqual(before)
+  })
+
+  it('kéo sát mép dưới dòng (bất kỳ ô nào) đặt chiều cao dòng', () => {
+    render(<PrintSheet plan={plan} rows={[row({ id: 7 })]} />)
+    fireEvent.pointerDown(screen.getByTestId('print-row-7'), { clientY: 0 })
+    fireEvent(window, new MouseEvent('pointermove', { clientY: 40 }))
+    fireEvent(window, new MouseEvent('pointerup'))
+    expect((screen.getByTestId('print-row-7') as HTMLElement).style.height).toBe('40px')
   })
 })
