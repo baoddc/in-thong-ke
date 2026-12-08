@@ -35,7 +35,7 @@ import type { PlanRow } from '../types/plan'
 const CFG: ListConfig = {
   sorts: ['created_at', 'export_date', 'tk_number', 'transport_order_no'],
   defaultSort: 'export_date', defaultDir: 'desc', descFirst: ['created_at', 'export_date'],
-  filterCols: {}, defaultToday: true,
+  filterCols: {},
 }
 // Dữ liệu trang qua RPC (planning nhanh, kèm tên người tạo/sửa — D-017) + đếm qua RPC cùng bộ lọc (D-021), chạy song song.
 const fetchPlans: Fetcher = async (p) => {
@@ -194,7 +194,7 @@ export default function PlansPage() {
 
       <Collapsible id="plans-filters" open={filtersOpen} testId="filters-panel">
       <ListToolbar searchRef={searchRef} text={list.text} onText={list.setText} placeholder="Tìm trong mọi cột…" searchTitle="Tìm trên mọi cột: số TK, lệnh VC, xe, tài xế, NV xuất, ghi chú, người tạo…"
-        from={p.from} to={p.to} onFrom={(from) => update({ from })} onTo={(to) => update({ to })} onRange={(from, to) => update({ from, to })}
+        from={p.from} to={p.to} onFrom={(from) => update({ from })} onTo={(to) => update({ to })}
         active={filtered} onClear={list.clearFilters} />
       </Collapsible>
 

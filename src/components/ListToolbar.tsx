@@ -2,7 +2,6 @@ import { useState, type ReactNode, type RefObject } from 'react'
 import Button from './ui/Button'
 import DateInput from './ui/DateInput'
 import Icon from './ui/Icon'
-import { todayISO } from '../lib/format'
 import { Field, Input } from './ui/Input'
 
 type Props = {
@@ -15,15 +14,13 @@ type Props = {
   to: string
   onFrom: (v: string) => void
   onTo: (v: string) => void
-  onRange: (from: string, to: string) => void // nút "Hôm nay": đặt cả hai ngày một lần
   active: boolean // có bộ lọc nào đang bật
   onClear: () => void
   children?: ReactNode // bộ lọc thêm (select…)
 }
 
 // Thanh lọc phía server: ô tìm nhanh (phím /), khoảng ngày xuất (dd/mm/yyyy), bộ lọc thêm. Nhãn nổi trên viền ô để thanh lọc thấp.
-export default function ListToolbar({ searchRef, text, onText, placeholder, searchTitle, from, to, onFrom, onTo, onRange, active, onClear, children }: Props) {
-  const today = todayISO()
+export default function ListToolbar({ searchRef, text, onText, placeholder, searchTitle, from, to, onFrom, onTo, active, onClear, children }: Props) {
   const [more, setMore] = useState(false) // điện thoại: phần lọc ngày thu gọn sau nút "Bộ lọc"
     return (
     // pt-3: chừa chỗ cho nhãn nổi nằm trên viền ô
@@ -54,7 +51,6 @@ export default function ListToolbar({ searchRef, text, onText, placeholder, sear
         </Field>
       </div>
       {children}
-      <Button size="sm" onClick={() => onRange(today, today)} aria-pressed={from === today && to === today} className={`sm:min-h-9 ${from === today && to === today ? 'border-primary bg-primary-soft text-primary' : ''}`} data-testid="filter-today">Hôm nay</Button>
       {active && <Button size="sm" onClick={onClear} className="sm:min-h-9" data-testid="clear-filters">Xóa bộ lọc</Button>}
       </div>
     </div>

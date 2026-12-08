@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type MutableRefObject } from 'react'
 import { formatDate } from '../lib/format'
 import { lookupName, useShareDraft } from '../lib/presence'
 import { exporterOptions, type LookupItem } from '../lib/useLookups'
 import type { PlanRow } from '../types/plan'
-import { isBigKind } from '../lib/lookupSearch'
+import { isBigKind, searchFn } from '../lib/lookupSearch'
+import { findIdByName } from '../lib/lookupMatch'
+import { PLAN_PASTE_FIELDS, splitCells } from '../lib/pasteCells'
 import { formatCountdown, usePlanForm } from '../lib/usePlanForm'
 import LookupCombobox from './LookupCombobox'
 import DateInput from './ui/DateInput'
@@ -39,8 +41,39 @@ export default function PlanInlineRow({ columnKeys, lookups, onSaved, onCancel, 
     },
   })
 
+  // Dán nhiều ô chép từ các dòng trong bảng (Số lệnh VC → NV xuất VT): điền lần lượt từ ô đang dán sang phải, tìm theo đúng tên trong danh mục.
+  const [pasteTick, setPasteTick] = useState(0) // ô chọn khởi tạo lại để hiện tên vừa dán
+  const [pasteMsg, setPasteMsg] = useState('')
+  const idByName = async (kind: string, name: string) => isBigKind(kind)
+    ? findIdByName((await searchFn(kind)(name)).data ?? [], name)
+    : findIdByName(byKind(kind), name)
+  const onPasteCells = async (e: ClipboardEvent, start: number) => {
+    const parts = splitCells(e.clipboardData.getData('text/plain'))
+    if (!parts) return // một ô: dán bình thường vào ô gõ
+    e.preventDefault()
+    const missing: string[] = []
+    for (let i = 0; i < parts.length && start + i < PLAN_PASTE_FIELDS.length; i++) {
+      const f = PLAN_PASTE_FIELDS[start + i]
+      if (f.kind === null) { set('orderNo', parts[i]); continue }
+      if (f.key === 'materialIds') { // ô cuối: mọi giá trị còn lại là NV xuất VT
+        const ids: number[] = []
+        for (const name of parts.slice(i)) {
+          const id = await idByName(f.kind, name)
+          if (id === null) missing.push(name); else if (!ids.includes(id)) ids.push(id)
+        }
+        if (ids.length) set('materialIds', ids)
+        break
+      }
+      const id = await idByName(f.kind, parts[i])
+      if (id === null) missing.push(parts[i]); else set(f.key, id)
+    }
+    setPasteTick((t) => t + 1)
+    setPasteMsg(missing.length ? `Không thấy trong danh mục nên chưa điền: ${missing.join(', ')}` : '')
+  }
+  const paste = (start: number, el: JSX.Element) => <div onPaste={(e) => void onPasteCells(e, start)}>{el}</div>
+
   const select = (label: string, kind: string, key: 'transportTypeId' | 'vehicleId' | 'driverId' | 'fgExporterId', id: string) => (
-    <LookupCombobox key={`${id}-${lookupLoading}-${defaulted}`} hideLabel label={label} kind={kind} items={exporterOptions(kind, byKind, [form[key]])} server={isBigKind(kind)} known={known[kind]}
+    <LookupCombobox key={`${id}-${lookupLoading}-${defaulted}-${pasteTick}`} hideLabel label={label} kind={kind} items={exporterOptions(kind, byKind, [form[key]])} server={isBigKind(kind)} known={known[kind]}
       {...selectProps(key, id)} reload={reload} testId={`inline-${id}`} />
   )
   const text = `${inputClass} ${inputSmClass}`
@@ -59,20 +92,19 @@ export default function PlanInlineRow({ columnKeys, lookups, onSaved, onCancel, 
         <DateInput ref={dateRef} required inputSize="sm" value={form.exportDate} onChange={(v) => set('exportDate', v)} data-testid="inline-export-date" />
       </label>
     ),
-    order: <input aria-label="Số lệnh VC" className={text} value={form.orderNo} onChange={(e) => set('orderNo', e.target.value)} data-testid="inline-order-no" />,
-    type: select('Phân loại VC', 'transport_type', 'transportTypeId', 'transport-type'),
-    vehicle: select('Số xe lấy hàng', 'vehicle', 'vehicleId', 'vehicle'),
-    driver: select('Tên tài xế/ phụ xe', 'driver', 'driverId', 'driver'),
-    fg: select('NV Xuất TP/BTP', 'fg_exporter', 'fgExporterId', 'fg-exporter'),
-    mat: (
-      <LookupCombobox key={`mat-${lookupLoading}`} hideLabel label="NV Xuất VT" kind="material_exporter" items={exporterOptions('material_exporter', byKind, form.materialIds)}
-        selectedIds={form.materialIds} multiple onChange={(ids) => set('materialIds', ids)} reload={reload} testId="inline-material-exporters" />
-    ),
+    order: paste(0, <input aria-label="Số lệnh VC" className={text} value={form.orderNo} onChange={(e) => set('orderNo', e.target.value)} data-testid="inline-order-no" />),
+    type: paste(1, select('Phân loại VC', 'transport_type', 'transportTypeId', 'transport-type')),
+    vehicle: paste(2, select('Số xe lấy hàng', 'vehicle', 'vehicleId', 'vehicle')),
+    driver: paste(3, select('Tên tài xế/ phụ xe', 'driver', 'driverId', 'driver')),
+    fg: paste(4, select('NV Xuất TP/BTP', 'fg_exporter', 'fgExporterId', 'fg-exporter')),
+    mat: paste(5,
+      <LookupCombobox key={`mat-${lookupLoading}-${pasteTick}`} hideLabel label="NV Xuất VT" kind="material_exporter" items={exporterOptions('material_exporter', byKind, form.materialIds)}
+        selectedIds={form.materialIds} multiple onChange={(ids) => set('materialIds', ids)} reload={reload} testId="inline-material-exporters" />),
     note: <input aria-label="Ghi chú" className={text} value={form.note} onChange={(e) => set('note', e.target.value)} data-testid="inline-note" />,
   }
 
   return (
     <InlineEntryRow testId={plan ? 'plan-edit-row' : 'plan-inline-row'} columnKeys={columnKeys} cells={cells} busy={busy} dirty={dirty} saveLabel="Lưu phiếu" controlsRef={controlsRef} onBusy={onBusy} onFocusCell={setFocus}
-      error={error || lookupError || hold.error} onSave={() => void submit()} onCancel={onCancel} />
+      error={error || lookupError || hold.error || pasteMsg} onSave={() => void submit()} onCancel={onCancel} />
   )
 }

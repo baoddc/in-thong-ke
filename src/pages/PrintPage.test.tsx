@@ -23,17 +23,18 @@ vi.mock('../lib/supabase', () => {
 })
 
 import PrintPage from './PrintPage'
+import { ToastProvider } from '../components/ui/Toast'
 
 afterEach(cleanup)
 
 describe('PrintPage', () => {
   it('chưa chọn phiếu: nút In bị vô hiệu', async () => {
-    render(<MemoryRouter><PrintPage /></MemoryRouter>)
+    render(<MemoryRouter><ToastProvider><PrintPage /></ToastProvider></MemoryRouter>)
     expect((screen.getByTestId('print-button') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('?tk=... hiện bản in với tổng khớp mẫu', async () => {
-    render(<MemoryRouter initialEntries={['/in-thong-ke?tk=TK2026%2F10-471']}><PrintPage /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/in-thong-ke?tk=TK2026%2F10-471']}><ToastProvider><PrintPage /></ToastProvider></MemoryRouter>)
     expect(await screen.findByText('THỐNG KÊ BÀN GIAO PHIẾU XUẤT KHO')).toBeTruthy()
     expect(screen.getByTestId('print-tk').textContent).toBe('TK2026/10-471')
     expect(screen.getByTestId('print-total-qty').textContent).toBe('93,00')

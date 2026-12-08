@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -159,38 +159,18 @@ describe('PlansPage', () => {
     expect((screen.getByTestId('page-prev') as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('T-073: không có ngày trên URL → mặc định hôm nay (giờ VN); Xóa bộ lọc → xem tất cả, không bị đặt lại; URL có ngày khác → giữ', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-31T18:00:00Z')) // 01/11/2026 01:00 giờ VN
-    try {
-      renderPage('/')
-      await screen.findByTestId('plan-table')
-      expect(rpcCalls[0]).toMatchObject({ p_from: '2026-11-01', p_to: '2026-11-01' })
-      expect(countCalls[0]).toMatchObject({ p_from: '2026-11-01', p_to: '2026-11-01' })
-      expect((screen.getByTestId('filter-from') as HTMLInputElement).value).toBe('01/11/2026')
-      await userEvent.click(screen.getByTestId('clear-filters'))
-      await waitFor(() => expect(rpcCalls[rpcCalls.length - 1]).toMatchObject({ p_from: null, p_to: null }))
-      expect(screen.queryByTestId('clear-filters')).toBeNull()
-      cleanup(); rpcCalls.length = 0; clearListCache()
-      renderPage('/?from=2026-10-05&to=2026-10-06')
-      await screen.findByTestId('plan-table')
-      expect(rpcCalls[0]).toMatchObject({ p_from: '2026-10-05', p_to: '2026-10-06' })
-    } finally { vi.useRealTimers() }
-  })
-
-  it('T-074: nút Hôm nay đặt from=to=hôm nay (giờ VN), giữ bộ lọc khác, aria-pressed đúng', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-31T18:00:00Z'))
-    try {
-      renderPage('/?q=TK01&from=&to=')
-      await screen.findByTestId('plan-table')
-      const btn = screen.getByTestId('filter-today')
-      expect(btn.getAttribute('aria-pressed')).toBe('false')
-      await userEvent.click(btn)
-      await waitFor(() => expect(rpcCalls[rpcCalls.length - 1]).toMatchObject({ p_q: 'TK01', p_from: '2026-11-01', p_to: '2026-11-01' }))
-      expect(countCalls[countCalls.length - 1]).toMatchObject({ p_q: 'TK01', p_from: '2026-11-01', p_to: '2026-11-01' })
-      expect(screen.getByTestId('filter-today').getAttribute('aria-pressed')).toBe('true')
-    } finally { vi.useRealTimers() }
+  it('không có ngày trên URL → không lọc ngày (xem tất cả), không có nút Hôm nay; URL có ngày → giữ', async () => {
+    renderPage('/')
+    await screen.findByTestId('plan-table')
+    expect(rpcCalls[0]).toMatchObject({ p_from: null, p_to: null })
+    expect(countCalls[0]).toMatchObject({ p_from: null, p_to: null })
+    expect((screen.getByTestId('filter-from') as HTMLInputElement).value).toBe('')
+    expect(screen.queryByTestId('filter-today')).toBeNull()
+    expect(screen.queryByTestId('clear-filters')).toBeNull()
+    cleanup(); rpcCalls.length = 0; clearListCache()
+    renderPage('/?from=2026-10-05&to=2026-10-06')
+    await screen.findByTestId('plan-table')
+    expect(rpcCalls[0]).toMatchObject({ p_from: '2026-10-05', p_to: '2026-10-06' })
   })
 
   it('đọc bộ lọc + trang từ URL và gửi lên server', async () => {
@@ -389,6 +369,17 @@ describe('PlansPage', () => {
       await waitFor(() => expect((screen.getByTestId('inline-tk-number') as HTMLInputElement).value).toBe('TK0002'))
       expect(screen.getByTestId('inline-tk-hold-timer').textContent).toBe('05:00')
       expect(document.activeElement).toBe(screen.getByTestId('inline-export-date'))
+    })
+
+    it('dán nhiều ô (tab/xuống dòng): Số lệnh VC điền ngay, ô danh mục không có tên thì báo, một ô thì dán bình thường', async () => {
+      renderPage()
+      await userEvent.click(await screen.findByTestId('add-plan'))
+      const order = screen.getByTestId('inline-order-no') as HTMLInputElement
+      const paste = (text: string) => fireEvent.paste(order, { clipboardData: { getData: () => text } })
+      paste('LVC9' + String.fromCharCode(9) + 'Phân loại lạ')
+      await waitFor(() => expect(order.value).toBe('LVC9'))
+      expect((await screen.findByTestId('plan-inline-row-error')).textContent).toBe('Không thấy trong danh mục nên chưa điền: Phân loại lạ')
+      expect(fireEvent.paste(order, { clipboardData: { getData: () => 'LVC10' } })).toBe(true) // một ô: không chặn, để trình duyệt dán thường
     })
 
     it('Tab chuyển ô theo thứ tự cột', async () => {

@@ -8,6 +8,8 @@ import { PLAN_SELECT } from '../lib/plans'
 import LookupCombobox from '../components/LookupCombobox'
 import PrintSheet from '../components/PrintSheet'
 import Button from '../components/ui/Button'
+import { useToast } from '../components/ui/Toast'
+import { downloadSheetPdf } from '../lib/pdfExport'
 import PageHeader from '../components/ui/PageHeader'
 import type { PlanRow } from '../types/plan'
 import type { InspectionRow } from '../types/inspection'
@@ -52,6 +54,16 @@ export default function PrintPage() {
   const boxRef = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
   const plan = loaded?.plan ?? null
+  const toast = useToast()
+  const [pdfBusy, setPdfBusy] = useState(false)
+  const downloadPdf = async () => {
+    const sheet = document.querySelector<HTMLElement>('[data-testid="print-sheet"]')
+    if (!sheet || !plan) return
+    setPdfBusy(true)
+    try { await downloadSheetPdf(sheet, `${plan.tk_number.replace(/[/\\:*?"<>|]/g, '-')}.pdf`) }
+    catch (e) { toast.error(`Không tạo được file PDF: ${e instanceof Error ? e.message : String(e)}`) }
+    finally { setPdfBusy(false) }
+  }
   const hasSheet = !!plan && !!loaded
   useEffect(() => {
     const el = boxRef.current
@@ -72,6 +84,7 @@ export default function PrintPage() {
               known={plan ? [{ id: plan.id, name: plan.tk_number }] : []} selectedIds={plan ? [plan.id] : []} onChange={onChange} testId="print-tk-input" />
           </div>
           <Button variant="primary" icon="print" className="w-full !min-h-[52px] text-base sm:w-auto sm:!min-h-10 sm:text-sm" onClick={() => window.print()} disabled={!plan} data-testid="print-button">In</Button>
+          <Button icon="down" className="w-full !min-h-[52px] text-base sm:w-auto sm:!min-h-10 sm:text-sm" onClick={() => void downloadPdf()} disabled={!plan || !loaded || loaded.rows.length === 0 || pdfBusy} data-testid="pdf-button">{pdfBusy ? 'Đang tạo PDF…' : 'Tải PDF'}</Button>
         </div>
         {error && (
           <p role="alert" className="flex flex-wrap items-center gap-2 rounded-card border border-danger-line bg-danger-soft p-3 text-danger" data-testid="print-error">

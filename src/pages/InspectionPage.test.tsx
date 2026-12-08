@@ -83,23 +83,17 @@ describe('InspectionPage', () => {
     expect((screen.getByTestId('page-next') as HTMLButtonElement).disabled).toBe(true) // trang chưa đầy (1/50 dòng)
   })
 
-  it('T-073: không có ngày trên URL → mặc định hôm nay (giờ VN); Xóa bộ lọc → xem tất cả, không bị đặt lại; URL có ngày khác → giữ', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-31T18:00:00Z')) // 01/11/2026 01:00 giờ VN
-    try {
-      renderPage('/')
-      await screen.findByTestId('row-9')
-      expect(h.rpcCalls[0]).toMatchObject({ p_from: '2026-11-01', p_to: '2026-11-01' })
-      expect(h.countCalls[0]).toMatchObject({ p_from: '2026-11-01', p_to: '2026-11-01' })
-      expect((screen.getByTestId('filter-from') as HTMLInputElement).value).toBe('01/11/2026')
-      await userEvent.click(screen.getByTestId('clear-filters'))
-      await waitFor(() => expect(h.rpcCalls[h.rpcCalls.length - 1]).toMatchObject({ p_from: null, p_to: null }))
-      expect(screen.queryByTestId('clear-filters')).toBeNull()
-      cleanup(); h.rpcCalls.length = 0; clearListCache()
-      renderPage('/?from=2026-10-05&to=2026-10-06')
-      await screen.findByTestId('row-9')
-      expect(h.rpcCalls[0]).toMatchObject({ p_from: '2026-10-05', p_to: '2026-10-06' })
-    } finally { vi.useRealTimers() }
+  it('không có ngày trên URL → không lọc ngày (xem tất cả), không có nút Hôm nay; URL có ngày → giữ', async () => {
+    renderPage('/')
+    await screen.findByTestId('row-9')
+    expect(h.rpcCalls[0]).toMatchObject({ p_from: null, p_to: null })
+    expect(h.countCalls[0]).toMatchObject({ p_from: null, p_to: null })
+    expect((screen.getByTestId('filter-from') as HTMLInputElement).value).toBe('')
+    expect(screen.queryByTestId('filter-today')).toBeNull()
+    cleanup(); h.rpcCalls.length = 0; clearListCache()
+    renderPage('/?from=2026-10-05&to=2026-10-06')
+    await screen.findByTestId('row-9')
+    expect(h.rpcCalls[0]).toMatchObject({ p_from: '2026-10-05', p_to: '2026-10-06' })
   })
 
   it('trang hiện tại đầy → nút Sau bật dù số đếm nói đã hết trang', async () => {

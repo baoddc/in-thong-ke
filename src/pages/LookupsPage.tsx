@@ -47,8 +47,8 @@ function useBigLookups(kind: string, q: string, page: number, size: number) {
 export default function LookupsPage() {
   const { byKind, loading, error: loadError, reload } = useLookups()
   const toast = useToast()
-  const { isAdmin, profile } = useProfile()
-  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm mục
+  const { profile } = useProfile()
+  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm/sửa/xóa mục
   const [kind, setKind] = useState<string>(KINDS[0].kind)
   const [name, setName] = useState('')
   const [filter, setFilter] = useState('')
@@ -153,7 +153,7 @@ export default function LookupsPage() {
                 <>
                   {isCons && <span className="w-24 shrink-0 font-medium break-words" data-testid="lookup-code">{it.code}</span>}
                   <span className="min-w-0 flex-1 break-words">{it.name}</span>
-                  {isAdmin && ( // D-013: user chỉ thêm mục, không sửa/xóa
+                  {!viewer && ( // mọi tài khoản (trừ Chỉ xem) được sửa/xóa mục
                     <>
                       <IconButton icon="edit" label={`Sửa ${it.name}`} onClick={() => { setEditId(it.id); setEditName(it.name); setEditCode(it.code ?? '') }} />
                       <IconButton icon="trash" tone="danger" label={`Xóa ${it.name}`} disabled={busy} onClick={() => setDeleting(it)} />

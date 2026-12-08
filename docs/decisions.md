@@ -1,5 +1,8 @@
 # Nhật ký quyết định
 
+## D-0xx — Tải PDF bản in (08/12/2026)
+Thêm `html2canvas` + `jspdf` (chủ duyệt) cho nút "Tải PDF" ở In thống kê: chụp bản xem trước thành ảnh rồi ghép vào PDF A4, ngắt trang ở ranh giới dòng. Nạp khi bấm nút (dynamic import). Chữ trong PDF là ảnh; muốn chữ thật thì chuyển sang @react-pdf/renderer (phải dựng lại mẫu + nhúng font tiếng Việt).
+
 ## D-001 — Nguồn nạp dữ liệu
 Nạp `02.BANG KEML CHI TIET`, `01.KE HOACH & KQ`, `DATA` từ file Kho An Hạ (xem CLAUDE.md). TODO: chi tiết khi làm phần chuyển dữ liệu.
 
@@ -190,3 +193,7 @@ Mục tiêu: `inspection_details` ≥ 1–5 triệu dòng, `transport_plans` ≥
 
 ## D-006 — Supabase project
 Project riêng `in-thong-ke` (ref `sybzvaybffgkgiyvevsp`, ap-southeast-1), tạo 29/10/2026.
+
+## D-0xx — Danh mục: mọi tài khoản được sửa/xóa (08/12/2026) — thay phần "user chỉ thêm" của D-013
+- Mọi tài khoản đang hoạt động, trừ **Chỉ xem**, được thêm/sửa/xóa mục Danh mục (RLS `lookup_items_update/delete` + hàm `delete_lookup_item` dùng `is_active_user()`; Chỉ xem vẫn bị chặn bởi chính sách restrictive).
+- Rủi ro đã nêu với chủ: ai cũng đổi/xóa được tên mục dùng chung (phiếu cũ vẫn giữ tên khi mục bị xóa/ẩn); lịch sử nằm ở nhật ký thao tác.

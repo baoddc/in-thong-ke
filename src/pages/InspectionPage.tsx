@@ -32,7 +32,7 @@ import type { InspectionRow } from '../types/inspection'
 const CFG: ListConfig = {
   sorts: ['created_at', 'export_date', 'tk_number', 'warehouse_slip_no', 'construction_code', 'construction_name', 'export_type_name', 'product_name', 'quantity', 'total_weight_kg'],
   defaultSort: 'export_date', defaultDir: 'desc', descFirst: ['created_at', 'export_date', 'quantity', 'total_weight_kg'],
-  filterCols: {}, defaultToday: true,
+  filterCols: {},
 }
 // Dữ liệu trang qua RPC (không qua view trực tiếp: planning chậm; kèm tên người tạo/sửa — D-017); đếm qua RPC cùng bộ lọc (D-021), chạy song song.
 const fetchRows: Fetcher = async (p) => {
@@ -193,7 +193,7 @@ export default function InspectionPage() {
 
       <Collapsible id="inspection-filters" open={filtersOpen} testId="filters-panel">
       <ListToolbar searchRef={searchRef} text={list.text} onText={list.setText} placeholder="Tìm trong mọi cột…" searchTitle="Tìm trên mọi cột: số TK, số PXK, lệnh VC, công trình, đơn vị giao/nhận, loại hình xuất, mặt hàng, ĐVT, xe, tài xế, nhà xe, NV xuất, ghi chú, người tạo…"
-        from={p.from} to={p.to} onFrom={(from) => update({ from })} onTo={(to) => update({ to })} onRange={(from, to) => update({ from, to })}
+        from={p.from} to={p.to} onFrom={(from) => update({ from })} onTo={(to) => update({ to })}
         active={filtered} onClear={clearFilters} />
       </Collapsible>
 

@@ -234,7 +234,7 @@
     <tr><td>Sửa phiếu, dòng bảng kiểm</td><td class="c no">—</td><td class="c yes">✓ mọi phiếu, mọi lúc</td><td class="c yes">✓</td></tr>
     <tr><td>Xóa trong 24 giờ</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓ mọi lúc</td></tr>
     <tr><td>Xóa sau 24 giờ</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
-    <tr><td>Danh mục</td><td class="c no">—</td><td class="c">Thêm</td><td class="c">Thêm, sửa, xóa</td></tr>
+    <tr><td>Danh mục</td><td class="c no">—</td><td class="c yes">Thêm, sửa, xóa</td><td class="c yes">Thêm, sửa, xóa</td></tr>
     <tr><td>Quản lý tài khoản</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
     <tr><td>Đồng bộ lại Google Sheet</td><td class="c no">—</td><td class="c no">—</td><td class="c">chỉ <code>bao.lt</code></td></tr>
   </table>
@@ -307,7 +307,7 @@
     <ul class="legend">
       <li><span class="n">1</span><span><b>Số phiếu TK</b> cấp tự động (dạng <code>TK2026/11-076</code>), không sửa được.</span></li>
       <li><span class="n">2</span><span>Số được <b>giữ riêng cho bạn 5 phút</b>, có đồng hồ đếm ngược. Còn gõ là còn gia hạn.</span></li>
-      <li><span class="n">3</span><span><b>Ngày xuất</b> — mặc định hôm nay.</span></li>
+      <li><span class="n">3</span><span><b>Ngày xuất</b> — mặc định là ngày hôm nay (sửa được).</span></li>
       <li><span class="n">4</span><span><b>Số lệnh VC</b> — gõ tay.</span></li>
       <li><span class="n">5</span><span><span class="btn red">Lưu phiếu</span> trên đầu trang (giống nút Lưu phiếu đầu dòng).</span></li>
       <li><span class="n">6</span><span><span class="btn">Hủy</span> — bỏ dòng đang nhập, trả lại số TK.</span></li>
@@ -325,6 +325,9 @@
     </ul>
   </div>
   <p>Ô có chữ mà chưa chọn mục nào sẽ báo <i>“Chưa chọn từ danh mục”</i> khi lưu. Không có tên cần chọn → thêm ở <b>Danh mục</b> (chương 10) hoặc bấm <b>+ Thêm</b> ngay trong ô gợi ý.</p>
+
+  <h3>Dán nhiều ô một lần</h3>
+  <p>Chép nhiều ô liền nhau (từ bảng trong phần mềm, Excel hoặc Google Sheet) rồi dán vào ô <b>Số lệnh VC</b>, <b>Phân loại VC</b>, <b>Số xe</b>, <b>Tài xế</b>, <b>NV xuất TP/BTP</b> hoặc <b>NV xuất VT</b> của dòng nhập. Giá trị tự điền lần lượt từ ô đang dán sang phải (Số lệnh VC → Phân loại VC → Số xe → Tài xế → NV xuất TP/BTP → NV xuất VT; ô cuối nhận mọi tên còn lại). Tên nào không có trong Danh mục thì bỏ qua và có thông báo dưới dòng.</p>
 
   <h3>NV xuất tự điền theo tên bạn</h3>
   <div class="shot-block">
@@ -430,11 +433,10 @@
       <li><span class="n">1</span><span><b>Tìm nhanh</b> (phím <kbd>/</kbd>): gõ bất kỳ nội dung trong bảng — số phiếu, số lệnh, số xe, tài xế, công trình, mặt hàng, người tạo… Không cần dấu.</span></li>
       <li><span class="n">2</span><span><b>Từ ngày</b> — theo ngày xuất. Gõ <code>dd/mm/yyyy</code> hoặc bấm biểu tượng lịch.</span></li>
       <li><span class="n">3</span><span><b>Đến ngày</b>.</span></li>
-      <li><span class="n">4</span><span><span class="btn">Hôm nay</span> — đặt nhanh về hôm nay.</span></li>
-      <li><span class="n">5</span><span><span class="btn">Xóa bộ lọc</span> — bỏ mọi điều kiện, xem <b>toàn bộ</b> dữ liệu.</span></li>
+      <li><span class="n">4</span><span><span class="btn">Xóa bộ lọc</span> — bỏ mọi điều kiện, xem <b>toàn bộ</b> dữ liệu.</span></li>
     </ul>
   </div>
-  <div class="box note"><span class="h">Mặc định khi mở trang: chỉ hiện dữ liệu hôm nay</span>Không thấy phiếu cũ? Bấm <span class="btn">Xóa bộ lọc</span> hoặc chọn lại khoảng ngày rồi tìm lại.</div>
+  <div class="box note"><span class="h">Mặc định khi mở trang: xem tất cả</span>Trang mở ra không lọc ngày — hiện toàn bộ phiếu / dòng, mới nhất trước. Muốn xem một ngày hoặc một khoảng ngày thì chọn <b>Từ ngày</b> / <b>Đến ngày</b>.</div>
   <ul>
     <li>Bấm tiêu đề cột có mũi tên ↕ để sắp xếp tăng / giảm.</li>
     <li>Ở ô gõ, mũi tên <kbd>←</kbd> <kbd>→</kbd> chuyển sang ô bên cạnh khi con trỏ đã ở mép chữ.</li>
@@ -468,18 +470,19 @@
     <div>
       <ul class="legend one">
         <li><span class="n">1</span><span>Gõ / chọn <b>Số phiếu TK</b>. Hoặc bấm biểu tượng in 🖨 ở dòng phiếu (chương 4) để mở sẵn.</span></li>
-        <li><span class="n">2</span><span>Bấm <span class="btn red">In</span>.</span></li>
+        <li><span class="n">2</span><span>Bấm <span class="btn red">In</span>, hoặc <span class="btn">Tải PDF</span> để tải ngay file PDF A4 (tên file là số phiếu TK, ví dụ <code>TK2026-12-125.pdf</code>).</span></li>
         <li><span class="n">3</span><span><b>Bản xem trước</b> — đúng như khi in, gồm mọi dòng bảng kiểm của phiếu, tổng số lượng và khối lượng.</span></li>
       </ul>
       <h3>Trong hộp thoại in</h3>
       <ul>
         <li>Khổ giấy <b>A4</b>, lề <b>Mặc định</b>, tỉ lệ 100%.</li>
         <li>Bỏ chọn <b>“Đầu trang và chân trang”</b>.</li>
-        <li>Lưu file: chọn máy in <b>“Lưu dưới dạng PDF”</b> / <b>“Microsoft Print to PDF”</b>.</li>
+        <li>Lưu file: bấm <span class="btn">Tải PDF</span> (không cần hộp thoại in), hoặc chọn máy in <b>“Lưu dưới dạng PDF”</b> / <b>“Microsoft Print to PDF”</b>.</li>
       </ul>
       <h3>Lưu ý</h3>
       <ul>
-        <li>Phiếu chưa có dòng bảng kiểm có cảnh báo màu vàng.</li>
+        <li>Phiếu chưa có dòng bảng kiểm có cảnh báo màu vàng (và chưa tải PDF được).</li>
+        <li>Chữ trong file PDF tải về là ảnh (không bôi chọn / sao chép được); phiếu dài tự sang trang, không cắt đôi dòng.</li>
         <li>Ô “NV xuất kho” trên bản in: NV xuất TP/BTP, không có thì NV xuất VT đầu tiên.</li>
         <li>Có người sửa trong lúc bạn đang xem → bản xem trước tự cập nhật.</li>
       </ul>
@@ -539,8 +542,8 @@
 
 <!-- ======================= 10. DANH MỤC ======================= -->
 <section class="chap" id="c10">
-  <div class="chap-head"><span class="big">10</span><h2>Danh mục</h2><span class="who">Mọi người · sửa/xóa: Admin</span></div>
-  <div class="goal"><b>Bạn sẽ làm gì:</b> thêm lựa chọn mới (xe, tài xế, công trình, mặt hàng…) để chọn được trong phiếu và bảng kiểm.</div>
+  <div class="chap-head"><span class="big">10</span><h2>Danh mục</h2><span class="who">Mọi người (trừ Chỉ xem)</span></div>
+  <div class="goal"><b>Bạn sẽ làm gì:</b> thêm, sửa, xóa lựa chọn (xe, tài xế, công trình, mặt hàng…) để chọn được trong phiếu và bảng kiểm.</div>
   
   <div class="shot-block">
     <figure><img src="hinh/v2/14-danh-muc.jpg" alt="Trang Danh mục"></figure>
@@ -549,13 +552,13 @@
       <li><span class="n">2</span><span>Gõ <b>tên mục mới</b> (nhóm Công trình có thêm ô <b>Mã CT</b>).</span></li>
       <li><span class="n">3</span><span>Bấm <span class="btn red">+ Thêm</span>.</span></li>
       <li><span class="n">4</span><span><b>Lọc theo tên</b> — kiểm tra đã có chưa trước khi thêm.</span></li>
-      <li><span class="n">5</span><span>Danh sách mục. Biểu tượng ✎ sửa tên, 🗑 xóa — <b>chỉ Admin</b>.</span></li>
+      <li><span class="n">5</span><span>Danh sách mục. Biểu tượng ✎ sửa tên, 🗑 xóa — mọi tài khoản trừ Chỉ xem.</span></li>
     </ul>
   </div>
   <ul>
     <li>Chọn nhóm ở hàng nút trên cùng: <b>Phiếu thống kê</b> (Phân loại VC, Số xe, Tài xế/phụ xe, NV xuất TP/BTP, NV xuất VT) và <b>Bảng kiểm chi tiết</b> (Công trình, Đơn vị giao/nhận, Loại hình xuất, Mặt hàng, ĐVT, Nhà xe).</li>
     <li>Danh sách xếp theo số tự nhiên (1, 2, … 10) và không cho tạo trùng tên.</li>
-    <li>Tài khoản <b>Chỉ xem</b> chỉ xem danh mục, không thêm được.</li>
+    <li>Tài khoản <b>Chỉ xem</b> chỉ xem danh mục, không thêm/sửa/xóa được.</li>
     <li>Xóa mục đang được phiếu cũ dùng: mục được <b>ẩn</b> khỏi danh sách chọn, phiếu cũ vẫn giữ nguyên tên. Muốn dùng lại thì thêm lại cùng tên.</li>
   </ul>
   <div class="box tip"><span class="h">Tránh tạo trùng</span>Luôn gõ vào ô <b>Lọc theo tên</b> trước — tránh các kiểu “Xe thuê” / “XE THUÊ”.</div>
@@ -649,7 +652,7 @@
   <h3>Câu hỏi thường gặp</h3>
   <table>
     <thead><tr><th style="width:38%">Tình huống</th><th>Cách xử lý</th></tr></thead>
-    <tr><td>Không thấy phiếu / dòng tạo hôm trước</td><td>Trang đang lọc “hôm nay” — bấm <span class="btn">Xóa bộ lọc</span> hoặc chọn lại khoảng ngày.</td></tr>
+    <tr><td>Không thấy phiếu / dòng cần tìm</td><td>Kiểm tra ô <b>Từ ngày / Đến ngày</b> và ô Tìm nhanh — bấm <span class="btn">Xóa bộ lọc</span> để xem tất cả.</td></tr>
     <tr><td>Không bấm được Xóa (nút mờ)</td><td>Chỉ người tạo trong 24 giờ hoặc Admin được xóa. Sửa thì ai cũng sửa được. </td></tr>
     <tr><td>Không thấy nút Thêm phiếu / Thêm dòng</td><td>Tài khoản của bạn là <b>Chỉ xem</b>. Nhờ Admin đổi sang Người dùng nếu cần nhập.</td></tr>
     <tr><td>Số liệu Báo cáo khác số bạn nhớ</td><td>Báo cáo lấy từ Bảng kiểm theo ngày xuất, làm tròn đến tấn. Kiểm tra lại năm / tháng / khoảng ngày đang chọn.</td></tr>
