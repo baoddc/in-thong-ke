@@ -1,7 +1,7 @@
 # Nhật ký quyết định
 
 ## D-0xx — Tải PDF bản in (08/12/2026)
-Thêm `html2canvas` + `jspdf` (chủ duyệt) cho nút "Tải PDF" ở In thống kê: chụp bản xem trước thành ảnh rồi ghép vào PDF A4, ngắt trang ở ranh giới dòng. Nạp khi bấm nút (dynamic import). Chữ trong PDF là ảnh; muốn chữ thật thì chuyển sang @react-pdf/renderer (phải dựng lại mẫu + nhúng font tiếng Việt).
+Thêm `jspdf` (chủ duyệt) cho nút "Tải PDF" ở In thống kê: chụp bản in thành ảnh rồi ghép vào PDF A4 (09/12: bỏ `html2canvas` vì trên máy chủ bị dính chữ/mất logo; nay chụp bằng SVG foreignObject để chính trình duyệt vẽ chữ, không cần thư viện chụp), ngắt trang ở ranh giới dòng. Nạp khi bấm nút (dynamic import). Chữ trong PDF là ảnh; muốn chữ thật thì chuyển sang @react-pdf/renderer (phải dựng lại mẫu + nhúng font tiếng Việt).
 
 ## D-001 — Nguồn nạp dữ liệu
 Nạp `02.BANG KEML CHI TIET`, `01.KE HOACH & KQ`, `DATA` từ file Kho An Hạ (xem CLAUDE.md). TODO: chi tiết khi làm phần chuyển dữ liệu.
