@@ -68,8 +68,6 @@ describe('Quyền người dùng (D-013)', () => {
     renderLayout(true)
     expect((await screen.findByTestId('pending-badge')).textContent).toBe('2')
     expect(invoke).toHaveBeenCalledWith('admin-users', { body: { action: 'list' } })
-    expect((await screen.findByTestId('edit-pending-badge')).textContent).toBe('4') // mục "Yêu cầu sửa" (D-019)
-    expect(screen.getByRole('link', { name: /Yêu cầu sửa/ }).getAttribute('href')).toBe('/yeu-cau-sua')
     cleanup()
     invoke.mockClear()
     prof.value = { id: 'u', full_name: 'A', role: 'user', is_active: true }
@@ -144,7 +142,7 @@ describe('Layout sidebar', () => {
     prof.value = { id: 'a', full_name: 'Quản trị', role: 'admin', is_active: true }
     renderLayout()
     for (const id of ['nav-help-toggle', 'nav-admin-toggle']) expect(screen.getByTestId(id).getAttribute('aria-expanded')).toBe('false')
-    for (const name of ['Giới thiệu', 'Hướng dẫn sử dụng', 'Yêu cầu sửa', 'Quản lý người dùng']) expect(screen.queryByRole('link', { name: new RegExp(name) })).toBeNull()
+    for (const name of ['Giới thiệu', 'Hướng dẫn sử dụng', 'Quản lý người dùng']) expect(screen.queryByRole('link', { name: new RegExp(name) })).toBeNull()
     fireEvent.click(screen.getByTestId('nav-help-toggle'))
     expect(screen.getByRole('link', { name: 'Giới thiệu' }).getAttribute('href')).toBe('/gioi-thieu')
     expect(screen.queryByRole('link', { name: 'Quản lý người dùng' })).toBeNull()

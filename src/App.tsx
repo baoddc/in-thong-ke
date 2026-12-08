@@ -8,10 +8,7 @@ import Icon, { type IconName } from './components/ui/Icon'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import { usePendingCount } from './lib/useAdminUsers'
-import { useEditPendingCount } from './lib/useEditRequests'
-import { useEditRequestNotices } from './lib/useEditRequestNotices'
 import IncompleteNotice from './components/IncompleteNotice'
-import EditRequestsPage from './pages/EditRequestsPage'
 import PlansPage from './pages/PlansPage'
 import InspectionPage from './pages/InspectionPage'
 import PrintPage from './pages/PrintPage'
@@ -49,7 +46,6 @@ const HELP_ITEMS: NavItem[] = [ // nhóm "Trợ giúp"
   { to: '/huong-dan', label: 'Hướng dẫn sử dụng', icon: 'file' },
 ]
 const ADMIN_ITEMS: NavItem[] = [ // D-013/D-014: admin và root
-  { to: '/yeu-cau-sua', label: 'Yêu cầu sửa', icon: 'edit' }, // D-019
   { to: '/nguoi-dung', label: 'Quản lý người dùng', icon: 'user' },
 ]
 const ROOT_ITEMS: NavItem[] = [{ to: '/lich-su-thao-tac', label: 'Lịch sử thao tác', icon: 'shield' }] // T-085
@@ -58,7 +54,7 @@ const TABS = ITEMS.slice(0, 4) // 4 mục đầu lên thanh tab; "Thêm" mở ng
 const PAGE_TITLES: Record<string, string> = { // tên trang trên thanh trên (điện thoại)
   '/': 'Nhập phiếu', '/bang-kiem': 'Bảng kiểm chi tiết', '/in-thong-ke': 'In thống kê', '/bao-cao': 'Báo cáo', '/danh-muc': 'Danh mục',
   '/luong-cong-viec': 'Luồng công việc', '/gioi-thieu': 'Giới thiệu', '/huong-dan': 'Hướng dẫn sử dụng', '/giay-phep': 'Giấy phép MIT',
-  '/yeu-cau-sua': 'Yêu cầu sửa', '/nguoi-dung': 'Quản lý người dùng', '/lich-su-thao-tac': 'Lịch sử thao tác',
+  '/nguoi-dung': 'Quản lý người dùng', '/lich-su-thao-tac': 'Lịch sử thao tác',
 }
 const FABS: Record<string, { label: string; testid: string }> = { // nút "+" nổi bấm hộ nút thêm trong tiêu đề trang
   '/': { label: 'Thêm phiếu', testid: 'add-plan' }, '/bang-kiem': { label: 'Thêm dòng', testid: 'add-inspection' },
@@ -94,8 +90,6 @@ function LayoutBody({ email }: { email: string }) {
   const { profile, isAdmin, isRoot } = useProfile()
   const displayName = profile?.full_name || email
   const pending = usePendingCount(isAdmin) // D-015: badge số tài khoản chờ duyệt
-  const pendingEdits = useEditPendingCount(isAdmin) // D-019: badge số yêu cầu sửa chờ duyệt
-  useEditRequestNotices(profile?.id, isAdmin) // D-020: thông báo tức thì khi yêu cầu sửa được duyệt/từ chối
   // Mặc định gập cả hai nhóm; chỉ mở sẵn nhóm chứa trang đang xem.
   const [openGroups, setOpenGroups] = useState(() => ({ help: HELP_ITEMS.some((i) => i.to === pathname), admin: [...ADMIN_ITEMS, ...ROOT_ITEMS].some((i) => i.to === pathname) }))
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -142,16 +136,14 @@ function LayoutBody({ email }: { email: string }) {
         <span aria-hidden="true" className="pointer-events-none absolute left-[15px] top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-white/70" />
       </>
     ) : <Icon name={i.icon} />
-    const isEdits = i.to === '/yeu-cau-sua'
-    const count = isEdits ? pendingEdits : i.to === '/nguoi-dung' ? pending : 0
-  const what = isEdits ? 'yêu cầu' : 'tài khoản'
+    const count = i.to === '/nguoi-dung' ? pending : 0
   return (
     <NavLink key={i.to} to={i.to} end={i.end} className={sub ? subLink : link} onClick={() => setDrawer(false)}
       {...hint(count ? `${i.label} (${count} chờ duyệt)` : i.label)}>
       <Tree />
       {showLabels && <span>{i.label}</span>}
       {count > 0 && (
-        <span className={showLabels ? 'ml-auto rounded-full bg-orange-500 px-2 text-xs font-bold text-white' : 'sr-only'} data-testid={isEdits ? 'edit-pending-badge' : 'pending-badge'} title={`${count} ${what} chờ duyệt`}>{count}</span>
+        <span className={showLabels ? 'ml-auto rounded-full bg-orange-500 px-2 text-xs font-bold text-white' : 'sr-only'} data-testid="pending-badge" title={`${count} tài khoản chờ duyệt`}>{count}</span>
       )}
     </NavLink>
   )
@@ -224,7 +216,7 @@ function LayoutBody({ email }: { email: string }) {
         <nav aria-label="Menu chính" className="mt-1 flex flex-col gap-1 [@media(max-height:820px)]:md:gap-0.5">
           {ITEMS.map((i) => renderItem(i))}
           {renderGroup('help', 'Trợ giúp', 'info', HELP_ITEMS, 0)}
-          {renderGroup('admin', 'Admin', 'shield', groupItems, pending + pendingEdits)}
+          {renderGroup('admin', 'Admin', 'shield', groupItems, pending)}
         </nav>
         <div className="mt-auto space-y-1 border-t border-white/10 pt-2">
           <OnlineUsers showLabels={showLabels} />
@@ -327,7 +319,6 @@ export default function App() {
         <Route path="/huong-dan" element={<GuidePage />} />
         <Route path="/giay-phep" element={<LicensePage />} />
         <Route path="/gioi-thieu" element={<AboutPage />} />
-        <Route path="/yeu-cau-sua" element={<AdminOnly><EditRequestsPage /></AdminOnly>} />
         <Route path="/nguoi-dung" element={<AdminOnly><UsersPage /></AdminOnly>} />
         <Route path="/lich-su-thao-tac" element={<RootOnly><AuditLogPage /></RootOnly>} />
       </Route>

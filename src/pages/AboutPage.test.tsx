@@ -9,15 +9,14 @@ afterEach(cleanup)
 const renderPage = () => render(<MemoryRouter><AboutPage /></MemoryRouter>)
 
 describe('Trang Giới thiệu', () => {
-  it('có tiêu đề, tên ứng dụng, 3 cụm với 12 thẻ chức năng gồm Báo cáo và Google Sheet', () => {
+  it('có tiêu đề, tên ứng dụng, 3 cụm với 11 thẻ chức năng gồm Báo cáo và Google Sheet', () => {
     renderPage()
     expect(screen.getByRole('heading', { level: 1, name: 'Giới thiệu' })).toBeTruthy()
     expect(screen.getByText('In thống kê — Kho An Hạ')).toBeTruthy()
     expect(screen.queryByTestId('stat-tile')).toBeNull()
     expect(screen.getAllByTestId('feature-group')).toHaveLength(3)
-    expect(screen.getAllByTestId('feature-card')).toHaveLength(12)
+    expect(screen.getAllByTestId('feature-card')).toHaveLength(11)
     expect(screen.getByRole('heading', { name: 'Giữ chỗ số phiếu TK' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Yêu cầu sửa sau 24 giờ' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Báo cáo' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Đồng bộ Google Sheet' })).toBeTruthy()
   })

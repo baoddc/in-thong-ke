@@ -356,60 +356,20 @@ describe('InspectionPage', () => {
       await waitFor(() => expect(screen.queryByTestId('inspection-edit-row')).toBeNull())
     })
 
-    it('không có quyền sửa → modal chỉ xem', async () => {
+    it('Chỉ xem → modal chỉ xem; người khác tạo, quá 24 giờ vẫn sửa tại chỗ được (không còn khóa)', async () => {
       mine()
-      Object.assign(h.rows[0] as object, { created_by: 'x' })
+      Object.assign(h.rows[0] as object, { created_by: 'x', created_at: '2026-10-01T00:00:00Z' })
+      renderPage()
+      expect(screen.queryByTestId('request-edit-9')).toBeNull()
+      await userEvent.click(await screen.findByTestId('edit-9'))
+      expect(screen.getByTestId('inspection-edit-row')).not.toBeNull()
+      cleanup()
+      Object.assign(me, { role: 'viewer' })
       renderPage()
       await userEvent.click(await screen.findByTestId('edit-9'))
       expect(screen.getByTestId('readonly-note')).not.toBeNull()
       expect(screen.queryByTestId('inspection-edit-row')).toBeNull()
+      Object.assign(me, { role: 'user' })
     })
   })
-
-  describe('Yêu cầu sửa dòng quá 24 giờ (D-020)', () => {
-    const own = () => { h.rows = [{ ...oldRow, plan_id: 3, tk_number: 'TK0003', warehouse_slip_no: 'PXK1', created_by: 'u1', created_at: '2026-10-01T00:00:00Z' }] }
-    const future = () => new Date(Date.now() + 3_600_000).toISOString()
-
-    it('dòng của mình quá 24 giờ: nút "Yêu cầu sửa" → nhập lý do → gọi request_detail_edit; Xóa tắt', async () => {
-      own()
-      renderPage()
-      expect((await screen.findByTestId('delete-9') as HTMLButtonElement).disabled).toBe(true)
-      await userEvent.click(screen.getByTestId('request-edit-9'))
-      await userEvent.click(screen.getByTestId('edit-request-modal-submit'))
-      expect(screen.getByRole('alert').textContent).toContain('Vui lòng nhập lý do')
-      await userEvent.type(screen.getByTestId('edit-request-modal-text'), 'Sai số lượng')
-      await userEvent.click(screen.getByTestId('edit-request-modal-submit'))
-      expect((await screen.findByTestId('toast-success')).textContent).toContain('Đã gửi yêu cầu sửa dòng bảng kiểm TK0003 / PXK PXK1')
-      expect(h.editRpc).toEqual([['request_detail_edit', { p_detail_id: 9, p_reason: 'Sai số lượng' }]])
-    })
-
-    it('đang chờ duyệt: badge "Chờ duyệt", không cho gửi lại', async () => {
-      own()
-      h.editRows = [{ plan_id: null, detail_id: 9, status: 'pending', unlock_until: null }]
-      renderPage()
-      expect((await screen.findByTestId('edit-pending-9')).textContent).toBe('Chờ duyệt')
-      expect(screen.queryByTestId('request-edit-9')).toBeNull()
-    })
-
-    it.each([
-      ['theo dòng', { plan_id: null, detail_id: 9 }],
-      ['theo phiếu của dòng', { plan_id: 3, detail_id: null }],
-    ])('đã duyệt %s: hiện "Sửa đến", Sửa mở form có nút Lưu, Xóa vẫn tắt', async (_name, ids) => {
-      own()
-      h.editRows = [{ ...ids, status: 'approved', unlock_until: future() }]
-      renderPage()
-      expect((await screen.findByTestId('edit-unlocked-9')).textContent).toContain('Sửa đến')
-      expect((screen.getByTestId('delete-9') as HTMLButtonElement).disabled).toBe(true)
-      expect(screen.queryByTestId('request-edit-9')).toBeNull()
-      await userEvent.click(screen.getByTestId('edit-9'))
-      expect(screen.getByTestId('inspection-edit-row-save')).not.toBeNull()
-    })
-
-    it('dòng của người khác: không có nút "Yêu cầu sửa"', async () => {
-      own()
-      Object.assign(h.rows[0] as object, { created_by: 'x' })
-      renderPage()
-      await screen.findByTestId('row-9')
-      expect(screen.queryByTestId('request-edit-9')).toBeNull()
-    })
-  })})
+})

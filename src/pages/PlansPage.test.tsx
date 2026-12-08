@@ -318,17 +318,24 @@ describe('PlansPage', () => {
     expect(navigateSpy).not.toHaveBeenCalled()
   })
 
-  it('user không phải người tạo: Xóa bị khóa kèm giải thích, Sửa mở modal chỉ xem (không có nút Lưu)', async () => {
+  it('user không phải người tạo: Xóa bị khóa kèm giải thích, nhưng Sửa được (không còn khóa phiếu) — có nút Lưu', async () => {
     Object.assign(me, { id: 'u2', role: 'user' })
-    Object.assign(plan, { created_by: 'u1', created_at: new Date().toISOString() })
+    Object.assign(plan, { created_by: 'u1', created_at: '2026-10-01T00:00:00Z' })
     renderPage()
     const del = (await screen.findByTestId('delete-TK0001')) as HTMLButtonElement
     expect(del.disabled).toBe(true)
-    expect(del.title).toContain('Chỉ người tạo trong 24 giờ hoặc admin được sửa')
+    expect(del.title).toContain('Chỉ người tạo trong 24 giờ hoặc admin được xóa')
+    expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
     await userEvent.click(screen.getByTestId('edit-TK0001'))
-    expect(screen.getByText('Xem phiếu TK0001', { selector: 'h2' })).not.toBeNull()
+    expect(screen.queryByTestId('readonly-note')).toBeNull()
+  })
+
+  it('Chỉ xem: Sửa mở modal chỉ xem (không có nút Lưu)', async () => {
+    Object.assign(me, { id: 'v1', role: 'viewer' })
+    renderPage()
+    await userEvent.click(await screen.findByTestId('edit-TK0001'))
+    expect(screen.getByTestId('readonly-note')).not.toBeNull()
     expect(screen.queryByTestId('plan-save')).toBeNull()
-    expect(screen.getByTestId('order-no').matches(':disabled')).toBe(true) // fieldset disabled
   })
 
   it('người tạo trong 24 giờ được xóa; server xóa 0 dòng (RLS) → toast lỗi quyền, không báo thành công', async () => {
@@ -342,64 +349,6 @@ describe('PlansPage', () => {
     await userEvent.click(screen.getByTestId('confirm-ok'))
     expect((await screen.findByTestId('toast-error')).textContent).toContain('Bạn không có quyền xóa phiếu TK0001')
     expect(screen.queryByTestId('toast-success')).toBeNull()
-  })
-
-  describe('Yêu cầu sửa phiếu quá 24 giờ (D-019)', () => {
-    const old = () => { Object.assign(me, { id: 'u1', role: 'user' }); Object.assign(plan, { created_by: 'u1', created_at: '2026-10-01T00:00:00Z' }) }
-
-    it('phiếu của mình quá 24 giờ: hiện "Yêu cầu sửa"; nhập lý do → gọi request_plan_edit; để trống thì báo lỗi cạnh ô', async () => {
-      old()
-      renderPage()
-      await userEvent.click(await screen.findByTestId('request-edit-TK0001'))
-      await userEvent.click(screen.getByTestId('edit-request-modal-submit'))
-      expect(screen.getByRole('alert').textContent).toContain('Vui lòng nhập lý do')
-      expect(editRpc).toEqual([])
-      await userEvent.type(screen.getByTestId('edit-request-modal-text'), 'Sai số xe')
-      await userEvent.click(screen.getByTestId('edit-request-modal-submit'))
-      expect((await screen.findByTestId('toast-success')).textContent).toContain('Đã gửi yêu cầu sửa phiếu TK0001')
-      expect(editRpc).toEqual([['request_plan_edit', { p_plan_id: 1, p_reason: 'Sai số xe' }]])
-      expect(screen.queryByTestId('edit-request-modal')).toBeNull()
-    })
-
-    it('phiếu của người khác hoặc admin: không có nút "Yêu cầu sửa"', async () => {
-      old()
-      Object.assign(plan, { created_by: 'u2' })
-      renderPage()
-      await screen.findByTestId('edit-TK0001')
-      expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
-      cleanup()
-      Object.assign(me, { id: 'a1', role: 'admin' })
-      renderPage()
-      await screen.findByTestId('edit-TK0001')
-      expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
-    })
-
-    it('đang chờ duyệt: badge "Chờ duyệt", không cho gửi lại', async () => {
-      old()
-      editRows = [{ plan_id: 1, status: 'pending', unlock_until: null }]
-      renderPage()
-      expect((await screen.findByTestId('edit-pending-TK0001')).textContent).toBe('Chờ duyệt')
-      expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
-    })
-
-    it('đã duyệt còn hạn: Sửa mở được form (có nút Lưu), hiện hạn, Xóa vẫn tắt', async () => {
-      old()
-      editRows = [{ plan_id: 1, status: 'approved', unlock_until: new Date(Date.now() + 3_600_000).toISOString() }]
-      renderPage()
-      expect((await screen.findByTestId('edit-unlocked-TK0001')).textContent).toContain('Sửa đến')
-      expect((screen.getByTestId('delete-TK0001') as HTMLButtonElement).disabled).toBe(true)
-      expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
-      await userEvent.click(screen.getByTestId('edit-TK0001'))
-      expect(screen.getByTestId('plan-edit-row-save')).not.toBeNull()
-    })
-
-    it('đã duyệt nhưng hết hạn: coi như chưa mở, cho yêu cầu lại', async () => {
-      old()
-      editRows = [{ plan_id: 1, status: 'approved', unlock_until: new Date(Date.now() - 1000).toISOString() }]
-      renderPage()
-      expect(await screen.findByTestId('request-edit-TK0001')).not.toBeNull()
-      expect(screen.queryByTestId('edit-unlocked-TK0001')).toBeNull()
-    })
   })
 
   it('thẻ Tổng khối lượng tháng này hiện số kiểu VN', async () => {

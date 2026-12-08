@@ -28,10 +28,10 @@ describe('canEditRow', () => {
   it('nhận cả Date cho now', () => {
     expect(canEditRow(user, 'u1', at(2), new Date(now))).toBe(true)
   })
-  it('Chỉ xem (viewer): không sửa/xóa được gì, kể cả dòng do mình tạo còn trong 24 giờ hoặc đã được mở khóa', () => {
+  it('Chỉ xem (viewer): không sửa/xóa được gì, kể cả dòng do mình tạo còn trong 24 giờ', () => {
     const viewer = { id: 'v1', role: 'viewer', is_active: true } satisfies Pick<Profile, 'id' | 'role' | 'is_active'>
     expect(canEditRow(viewer, 'v1', at(1), now)).toBe(false)
-    expect(canUpdateRow(viewer, 'v1', at(30), new Date(now + 5 * H).toISOString(), now)).toBe(false)
+    expect(canUpdateRow(viewer)).toBe(false)
   })
   it('admin quản lý được tài khoản viewer như user; viewer không quản lý ai', () => {
     expect(userActions(admin, { id: 'v1', role: 'viewer' }).resetPassword).toBe(true)
@@ -39,24 +39,16 @@ describe('canEditRow', () => {
   })
 })
 
-describe('canUpdateRow (D-019)', () => {
-  const until = (hoursLeft: number) => new Date(now + hoursLeft * H).toISOString()
-  it('quá 24 giờ: người tạo được sửa khi mở khóa còn hạn; hết hạn, không mở khóa → không', () => {
-    expect(canUpdateRow(user, 'u1', at(30), until(5), now)).toBe(true)
-    expect(canUpdateRow(user, 'u1', at(30), until(-1), now)).toBe(false)
-    expect(canUpdateRow(user, 'u1', at(30), until(0), now)).toBe(false)
-    expect(canUpdateRow(user, 'u1', at(30), null, now)).toBe(false)
-    expect(canUpdateRow(user, 'u1', at(30), 'không phải ngày', now)).toBe(false)
+describe('canUpdateRow (bỏ khóa phiếu)', () => {
+  it('mọi tài khoản đang hoạt động (user, admin, root) sửa được mọi phiếu/dòng, không cần là người tạo', () => {
+    expect(canUpdateRow(user)).toBe(true)
+    expect(canUpdateRow(admin)).toBe(true)
+    expect(canUpdateRow({ role: 'root', is_active: true })).toBe(true)
   })
-  it('mở khóa chỉ có hiệu lực với người tạo đang hoạt động', () => {
-    expect(canUpdateRow(user, 'u2', at(30), until(5), now)).toBe(false)
-    expect(canUpdateRow(user, null, at(30), until(5), now)).toBe(false)
-    expect(canUpdateRow({ ...user, is_active: false }, 'u1', at(30), until(5), now)).toBe(false)
-    expect(canUpdateRow(null, 'u1', at(30), until(5), now)).toBe(false)
-  })
-  it('vẫn theo canEditRow: trong 24 giờ không cần mở khóa; admin luôn được', () => {
-    expect(canUpdateRow(user, 'u1', at(1), null, now)).toBe(true)
-    expect(canUpdateRow(admin, 'u1', at(1000), undefined, now)).toBe(true)
+  it('Chỉ xem, tài khoản bị khóa, chưa đăng nhập → không sửa được', () => {
+    expect(canUpdateRow({ role: 'viewer', is_active: true })).toBe(false)
+    expect(canUpdateRow({ ...user, is_active: false })).toBe(false)
+    expect(canUpdateRow(null)).toBe(false)
   })
 })
 

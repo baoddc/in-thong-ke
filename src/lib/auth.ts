@@ -48,7 +48,8 @@ export function makeUsername(fullName: string): string {
 }
 
 export const EDIT_WINDOW_HOURS = 24
-export const EDIT_DENIED_HINT = 'Chỉ người tạo trong 24 giờ hoặc admin được sửa'
+export const EDIT_DENIED_HINT = 'Tài khoản Chỉ xem không được sửa'
+export const DELETE_DENIED_HINT = 'Chỉ người tạo trong 24 giờ hoặc admin được xóa'
 export const NO_PERMISSION_MSG = `Bạn không có quyền thực hiện thao tác này. ${EDIT_DENIED_HINT}.`
 
 export const MIN_PASSWORD = 6 // mức thấp nhất của Supabase Auth
@@ -85,16 +86,9 @@ export function canEditRow(
 }
 
 /**
- * Được SỬA không (D-019): như canEditRow, hoặc người tạo có yêu cầu sửa đã được duyệt còn hạn (`unlockUntil` > now).
+ * Được SỬA không: mọi tài khoản đang hoạt động trừ "Chỉ xem" sửa được mọi phiếu/dòng (không còn khóa 24 giờ).
  * Xóa vẫn dùng canEditRow. Chỉ để ẩn/khóa nút — quyền thật do RLS quyết định.
  */
-export function canUpdateRow(
-  profile: Pick<Profile, 'id' | 'role' | 'is_active'> | null | undefined,
-  createdBy: string | null | undefined,
-  createdAt: string | null | undefined,
-  unlockUntil: string | null | undefined,
-  now: number | Date = Date.now(),
-): boolean {
-  if (canEditRow(profile, createdBy, createdAt, now)) return true
-  return !!profile?.is_active && !isViewerRole(profile.role) && !!createdBy && createdBy === profile.id && !!unlockUntil && Date.parse(unlockUntil) > Number(now)
+export function canUpdateRow(profile: Pick<Profile, 'role' | 'is_active'> | null | undefined): boolean {
+  return !!profile?.is_active && !isViewerRole(profile.role)
 }

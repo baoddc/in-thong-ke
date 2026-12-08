@@ -25,13 +25,11 @@ import Icon, { type IconName } from '../components/ui/Icon'
 import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { useToast } from '../components/ui/Toast'
-import { EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
+import { DELETE_DENIED_HINT, EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
 import { BLOCKED_MSG, useIncomplete } from '../lib/useIncomplete'
 import CopyButton from '../components/ui/CopyButton'
-import { untilLabel, useMyEditRequests } from '../lib/useEditRequests'
 import { useProfile } from '../lib/useProfile'
 import { pushToSheet } from '../lib/sheetSync'
-import { EditRequestModal } from '../components/EditRequestModals'
 import { fromRpcPlan, sortedMaterials, type PlanRpcRow } from '../lib/plans'
 import type { PlanRow } from '../types/plan'
 
@@ -47,7 +45,6 @@ const fetchPlans: Fetcher = async (p) => {
 }
 
 const noop = () => {}
-const PILL ='inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold'
 
 // Màu theo thẻ: đỏ (thương hiệu), xanh dương (thông tin), cam (khối lượng). Viết nguyên chuỗi để Tailwind quét được.
 const TONES = {
@@ -75,18 +72,16 @@ export default function PlansPage() {
   const navigate = useNavigate()
   const stats = useMonthStats()
   const { profile } = useProfile()
-  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm phiếu, không yêu cầu sửa
-  const mine = useMyEditRequests(profile?.id)
+  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm, không sửa
   const inc = useIncomplete() // D-029: phiếu/dòng thiếu quá 24h → khóa thao tác khác
   const canEdit = (r: PlanRow) => canEditRow(profile, r.created_by, r.created_at) // xóa (khi không bị khóa)
   const canDelete = (r: PlanRow) => canEdit(r) && (!inc.blocked || inc.has('plan', r.id))
-  const canUpdate = (r: PlanRow) => inc.has('plan', r.id) || (!inc.blocked && canUpdateRow(profile, r.created_by, r.created_at, mine.unlockOf(r.id))) // sửa (D-019: mở khóa theo yêu cầu đã duyệt)
+  const canUpdate = (r: PlanRow) => inc.has('plan', r.id) || (!inc.blocked && canUpdateRow(profile))
   const list = useListPage<PlanRow>(CFG, fetchPlans, 'transport_plans')
   const { p, update, reload } = list
   const searchRef = useRef<HTMLInputElement>(null)
   const [modal, setModal] = useState<{ plan: PlanRow | null } | null>(null) // null: đóng
   const [deleting, setDeleting] = useState<{ plan: PlanRow; busy: boolean } | null>(null)
-  const [requesting, setRequesting] = useState<PlanRow | null>(null)
 
   const [inlineKey, setInlineKey] = useState<number | null>(null) // dòng nhập trên bảng (D-023); null: đóng. Lưu xong thì đóng, không tự mở dòng mới
   // ≥ md: thêm bằng dòng nhập đầu bảng; điện thoại: modal như cũ. Dòng nhập dở được giữ nguyên khi đổi trang/lọc/sắp xếp.
@@ -162,19 +157,13 @@ export default function PlansPage() {
     {
       key: 'actions', header: 'Thao tác', nowrap: true, mobile: 'actions',
       render: (r) => {
-        const state = canEdit(r) || r.created_by !== profile?.id ? undefined : mine.unlocks.get(r.id) // chỉ người tạo đã quá 24 giờ mới có trạng thái yêu cầu
-        const until = mine.unlockOf(r.id)
-        const showUntil = !!state && !!until
         return (
           <span className="inline-flex items-center gap-0.5">
-            {profile && !viewer && r.created_by === profile.id && !canEdit(r) && !state && !inc.has('plan', r.id) && <Button size="sm" onClick={() => setRequesting(r)} data-testid={`request-edit-${r.tk_number}`}>Yêu cầu sửa</Button>}
-            {state?.status === 'pending' && <span className={`${PILL} bg-orange-100 text-orange-900`} title="Yêu cầu sửa đang chờ admin duyệt" data-testid={`edit-pending-${r.tk_number}`}>Chờ duyệt</span>}
-            {showUntil && <span className={`${PILL} bg-green-100 text-green-900`} title={`Được sửa đến ${untilLabel(until)}`} data-testid={`edit-unlocked-${r.tk_number}`}>Sửa đến {untilLabel(until)}</span>}
-            <IconButton icon="edit" label={canUpdate(r) ? `Sửa phiếu ${r.tk_number}${showUntil ? ` (được sửa đến ${untilLabel(until)})` : ''}` : `Xem phiếu ${r.tk_number} (${EDIT_DENIED_HINT})`} onClick={() => openEdit(r)} data-testid={`edit-${r.tk_number}`} />
+            <IconButton icon="edit" label={canUpdate(r) ? `Sửa phiếu ${r.tk_number}` : `Xem phiếu ${r.tk_number} (${EDIT_DENIED_HINT})`} onClick={() => openEdit(r)} data-testid={`edit-${r.tk_number}`} />
             <Link to={`/in-thong-ke?tk=${encodeURIComponent(r.tk_number)}`} className={iconButtonClass()} aria-label={`In phiếu ${r.tk_number}`} title={`In phiếu ${r.tk_number}`} data-testid={`print-${r.tk_number}`}>
               <Icon name="print" size={18} />
             </Link>
-            <IconButton icon="trash" tone="danger" label={canDelete(r) ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${canEdit(r) ? BLOCKED_MSG : EDIT_DENIED_HINT}`} disabled={!canDelete(r)}
+            <IconButton icon="trash" tone="danger" label={canDelete(r) ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${canEdit(r) ? BLOCKED_MSG : DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ plan: r, busy: false })} data-testid={`delete-${r.tk_number}`} />
           </span>
         )
@@ -245,10 +234,6 @@ export default function PlansPage() {
         <PlanFormModal plan={modal.plan} readOnly={!!modal.plan && !canUpdate(modal.plan)} lookups={lookups} onClose={() => setModal(null)}
           onExpired={(msg) => { setModal(null); toast.error(msg) }}
           onSaved={(msg) => { setModal(null); toast.success(msg); void reload(); void stats.reload() }} />
-      )}
-      {requesting && (
-        <EditRequestModal planId={requesting.id} label={`phiếu ${requesting.tk_number}`} onClose={() => setRequesting(null)}
-          onDone={() => { setRequesting(null); toast.success(`Đã gửi yêu cầu sửa phiếu ${requesting.tk_number}. Chờ admin duyệt.`); void mine.reload() }} />
       )}
       {deleting && (
         <ConfirmDialog title={`Xóa phiếu ${deleting.plan.tk_number}?`} busy={deleting.busy}

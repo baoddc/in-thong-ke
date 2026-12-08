@@ -88,16 +88,8 @@ const GROUPS: FeatureGroup[] = [
         icon: 'shield', color: 'bg-rose-50 text-rose-700', title: 'Phân quyền & an toàn',
         points: [
           '3 vai trò: Admin / Người dùng / Chỉ xem (xem bảng bên dưới).',
-          'Người tạo được sửa/xóa dữ liệu của mình trong 24 giờ, sau đó chỉ admin.',
+          'Mọi tài khoản (trừ Chỉ xem) được sửa mọi phiếu/dòng; xóa chỉ người tạo trong 24 giờ hoặc admin.',
           'Dữ liệu được bảo vệ ở tầng cơ sở dữ liệu (RLS); mọi thao tác ghi lại người tạo và người sửa lần cuối.',
-        ],
-      },
-      {
-        icon: 'edit', color: 'bg-pink-50 text-pink-700', title: 'Yêu cầu sửa sau 24 giờ',
-        points: [
-          'Phiếu hoặc dòng bảng kiểm quá 24 giờ: người tạo bấm "Yêu cầu sửa" kèm lý do.',
-          'Admin duyệt thì được sửa (không xóa) trong 24 giờ.',
-          'Thông báo tức thì: admin thấy yêu cầu mới và người yêu cầu thấy kết quả duyệt/từ chối ngay, không cần tải lại trang.',
         ],
       },
       {
@@ -135,9 +127,9 @@ const ROLES = ['Admin', 'Người dùng', 'Chỉ xem'] as const
 const PERMISSIONS: { label: string; cells: [Cell, Cell, Cell] }[] = [
   { label: 'Xem dữ liệu, báo cáo, in thống kê', cells: [true, true, true] },
   { label: 'Nhập phiếu, bảng kiểm', cells: [true, true, false] },
-  { label: 'Sửa/xóa trong 24 giờ', cells: [true, 'Của mình', false] },
-  { label: 'Sửa sau 24 giờ', cells: [true, 'Sau khi duyệt', false] },
-  { label: 'Duyệt yêu cầu sửa', cells: [true, false, false] },
+  { label: 'Sửa phiếu, dòng bảng kiểm', cells: [true, true, false] },
+  { label: 'Xóa trong 24 giờ', cells: [true, 'Của mình', false] },
+  { label: 'Xóa sau 24 giờ', cells: [true, false, false] },
   { label: 'Quản lý tài khoản', cells: ['Người dùng, Chỉ xem', false, false] },
   { label: 'Đồng bộ lại Google Sheet', cells: [true, false, false] },
 ]

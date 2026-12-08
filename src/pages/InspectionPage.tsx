@@ -23,11 +23,9 @@ import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { useToast } from '../components/ui/Toast'
-import { EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
+import { DELETE_DENIED_HINT, EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
 import { BLOCKED_MSG, useIncomplete } from '../lib/useIncomplete'
 import CopyButton from '../components/ui/CopyButton'
-import { targetLabel, untilLabel, useMyEditRequests } from '../lib/useEditRequests'
-import { EditRequestModal } from '../components/EditRequestModals'
 import { useProfile } from '../lib/useProfile'
 import { pushToSheet } from '../lib/sheetSync'
 import type { InspectionRow } from '../types/inspection'
@@ -46,24 +44,21 @@ const fetchRows: Fetcher = async (p) => {
 const MAX_NEW_ROWS = 20 // số dòng nhập mở cùng lúc
 type NewRow = { key: number; seed?: InspectionForm; ctl: MutableRefObject<InlineControls | null>; nextSeed: MutableRefObject<(() => InspectionForm) | null> }
 const DASH = '—' // dòng cũ chưa có số phiếu TK
-const PILL = 'inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold'
 
 export default function InspectionPage() {
   const lookups = useLookups()
   const toast = useToast()
   const { profile } = useProfile()
-  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm dòng, không yêu cầu sửa
-  const mine = useMyEditRequests(profile?.id)
+  const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm, không sửa
   const inc = useIncomplete() // D-029: phiếu/dòng thiếu quá 24h → khóa thao tác khác
   const canEdit = (r: InspectionRow) => canEditRow(profile, r.created_by, r.created_at) // xóa (khi không bị khóa)
   const canDelete = (r: InspectionRow) => canEdit(r) && (!inc.blocked || inc.has('detail', r.id))
-  const canUpdate = (r: InspectionRow) => inc.has('detail', r.id) || (!inc.blocked && canUpdateRow(profile, r.created_by, r.created_at, mine.unlockOfLine(r.id, r.plan_id))) // sửa (D-019/D-020: mở theo dòng hoặc theo phiếu)
+  const canUpdate = (r: InspectionRow) => inc.has('detail', r.id) || (!inc.blocked && canUpdateRow(profile))
   const list = useListPage<InspectionRow>(CFG, fetchRows, 'inspection_details')
   const { p, update, reload } = list
   const searchRef = useRef<HTMLInputElement>(null)
   const [modal, setModal] = useState<{ row: InspectionRow | null } | null>(null) // null: đóng
   const [deleting, setDeleting] = useState<{ row: InspectionRow; busy: boolean } | null>(null)
-  const [requesting, setRequesting] = useState<InspectionRow | null>(null)
 
   // Dòng nhập trên bảng (D-023): có thể mở NHIỀU dòng cùng lúc (nút "+" thêm dòng bên dưới, điền sẵn phiếu/ngày/công trình… của dòng trước).
   const [newRows, setNewRows] = useState<NewRow[]>([]) // ctl: Lưu/Hủy của từng dòng, để nút trên PageHeader gọi đúng
@@ -138,16 +133,10 @@ export default function InspectionPage() {
     {
       key: 'actions', header: 'Thao tác', nowrap: true, mobile: 'actions', // cột đầu, dính trái khi cuộn ngang
       render: (r) => {
-        const own = !!profile && !viewer && r.created_by === profile.id && !canEdit(r) && !inc.has('detail', r.id) // người tạo, đã quá 24 giờ (dòng còn thiếu thì sửa thẳng, D-029)
-        const until = own ? mine.unlockOfLine(r.id, r.plan_id) : null
-        const pending = own && !until && mine.detailUnlocks.get(r.id)?.status === 'pending'
         return (
           <span className="inline-flex items-center gap-0.5">
-            {own && !until && !pending && <Button size="sm" onClick={() => setRequesting(r)} data-testid={`request-edit-${r.id}`}>Yêu cầu sửa</Button>}
-            {pending && <span className={`${PILL} bg-orange-100 text-orange-900`} title="Yêu cầu sửa đang chờ admin duyệt" data-testid={`edit-pending-${r.id}`}>Chờ duyệt</span>}
-            {until && <span className={`${PILL} bg-green-100 text-green-900`} title={`Được sửa đến ${untilLabel(until)}`} data-testid={`edit-unlocked-${r.id}`}>Sửa đến {untilLabel(until)}</span>}
-            <IconButton icon="edit" label={canUpdate(r) ? `Sửa dòng${until ? ` (được sửa đến ${untilLabel(until)})` : ''}` : `Xem dòng (${EDIT_DENIED_HINT})`} onClick={() => openRow(r)} data-testid={`edit-${r.id}`} />
-            <IconButton icon="trash" tone="danger" label={canDelete(r) ? 'Xóa dòng' : `Không xóa được: ${canEdit(r) ? BLOCKED_MSG : EDIT_DENIED_HINT}`} disabled={!canDelete(r)}
+            <IconButton icon="edit" label={canUpdate(r) ? 'Sửa dòng' : `Xem dòng (${EDIT_DENIED_HINT})`} onClick={() => openRow(r)} data-testid={`edit-${r.id}`} />
+            <IconButton icon="trash" tone="danger" label={canDelete(r) ? 'Xóa dòng' : `Không xóa được: ${canEdit(r) ? BLOCKED_MSG : DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ row: r, busy: false })} data-testid={`delete-${r.id}`} />
           </span>
         )
@@ -243,10 +232,6 @@ export default function InspectionPage() {
       {modal && (
         <InspectionFormModal row={modal.row} readOnly={!!modal.row && !canUpdate(modal.row)} lookups={lookups} onClose={() => setModal(null)}
           onSaved={(msg, keepOpen) => { if (!keepOpen) setModal(null); toast.success(msg); void reload() }} />
-      )}
-      {requesting && (
-        <EditRequestModal detailId={requesting.id} label={targetLabel({ detail: requesting })} onClose={() => setRequesting(null)}
-          onDone={() => { setRequesting(null); toast.success(`Đã gửi yêu cầu sửa ${targetLabel({ detail: requesting })}. Chờ admin duyệt.`); void mine.reload() }} />
       )}
       {deleting && (
         <ConfirmDialog title="Xóa dòng bảng kiểm?" busy={deleting.busy}
