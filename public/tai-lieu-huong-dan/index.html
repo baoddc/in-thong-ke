@@ -145,12 +145,12 @@
     <a href="#c4"><span class="num">4</span><span><span class="t">Sửa, xóa, in, chép số phiếu</span><br><span class="d">Sửa ngay trên bảng như Google Sheets</span></span></a>
     <a href="#c5"><span class="num">5</span><span><span class="t">Bảng kiểm chi tiết</span><br><span class="d">Nhập từng mặt hàng theo số phiếu TK</span></span></a>
     <a href="#c6"><span class="num">6</span><span><span class="t">Tìm kiếm và lọc</span><br><span class="d">Tìm nhanh, lọc theo ngày, sắp xếp</span></span></a>
-    <a href="#c7"><span class="num">7</span><span><span class="t">Quy tắc 24 giờ &amp; đủ thông tin</span><br><span class="d">Khi nào được sửa, khi nào bị khóa</span></span></a>
-    <a href="#c8"><span class="num">8</span><span><span class="t">In thống kê</span><br><span class="d">Xem trước và in phiếu bàn giao A4</span></span></a>
+    <a href="#c7"><span class="num">7</span><span><span class="t">Ai được sửa, ai được xóa</span><br><span class="d">Không khóa theo thời gian; xóa theo quy tắc 24 giờ</span></span></a>
+    <a href="#c8"><span class="num">8</span><span><span class="t">In thống kê</span><br><span class="d">Xem trước, kéo giãn cột và dòng, in A4</span></span></a>
     <a href="#c9"><span class="num">9</span><span><span class="t">Báo cáo</span><br><span class="d">Khối lượng theo tháng, nhóm hàng, dự án</span></span></a>
     <a href="#c10"><span class="num">10</span><span><span class="t">Danh mục</span><br><span class="d">Xe, tài xế, NV xuất, công trình, mặt hàng…</span></span></a>
-    <a href="#c11"><span class="num">11</span><span><span class="t">Dùng trên điện thoại</span><br><span class="d">Menu ☰, thẻ phiếu, khung nhập</span></span></a>
-    <a href="#c12"><span class="num">12</span><span><span class="t">Dành cho Admin</span><br><span class="d">Người dùng, vai trò, yêu cầu sửa, Google Sheet</span></span></a>
+    <a href="#c11"><span class="num">11</span><span><span class="t">Dùng trên điện thoại</span><br><span class="d">Thanh tab, nút +, thẻ phiếu, cài như ứng dụng</span></span></a>
+    <a href="#c12"><span class="num">12</span><span><span class="t">Dành cho Admin</span><br><span class="d">Người dùng, vai trò, Google Sheet</span></span></a>
     <a href="#c13"><span class="num">13</span><span><span class="t">Tra cứu nhanh &amp; hỏi đáp</span><br><span class="d">Phím tắt, luồng công việc, tình huống thường gặp</span></span></a>
   </div>
 
@@ -174,7 +174,7 @@
         <tr><td><b>Danh mục</b></td><td>Danh sách lựa chọn dùng chung (chương 10)</td></tr>
         <tr><td><b>Luồng công việc</b></td><td>Sơ đồ quy trình (chương 13)</td></tr>
         <tr><td><b>Trợ giúp</b> (nhóm, bấm để mở)</td><td><b>Giới thiệu</b> (tính năng, bảng phân quyền) và <b>Hướng dẫn sử dụng</b> (tài liệu này, mở ngay trong phần mềm)</td></tr>
-        <tr><td><b>Admin</b> (nhóm, bấm để mở)</td><td><b>Yêu cầu sửa</b>, <b>Quản lý người dùng</b> — chỉ Admin thấy (chương 12)</td></tr>
+        <tr><td><b>Admin</b> (nhóm, bấm để mở)</td><td><b>Quản lý người dùng</b> — chỉ Admin thấy (chương 12)</td></tr>
       </table>
     </div>
   </div>
@@ -231,14 +231,22 @@
     <thead><tr><th>Thao tác</th><th class="c" style="width:16%">Chỉ xem</th><th class="c" style="width:19%">Người dùng</th><th class="c" style="width:17%">Admin</th></tr></thead>
     <tr><td>Xem dữ liệu, báo cáo, in thống kê</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
     <tr><td>Nhập phiếu, bảng kiểm</td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
-    <tr><td>Sửa / xóa trong 24 giờ</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓ mọi lúc</td></tr>
-    <tr><td>Sửa sau 24 giờ</td><td class="c no">—</td><td class="c">Sau khi Admin duyệt</td><td class="c yes">✓</td></tr>
+    <tr><td>Sửa phiếu, dòng bảng kiểm</td><td class="c no">—</td><td class="c yes">✓ mọi phiếu, mọi lúc</td><td class="c yes">✓</td></tr>
+    <tr><td>Xóa trong 24 giờ</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓ mọi lúc</td></tr>
+    <tr><td>Xóa sau 24 giờ</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
     <tr><td>Danh mục</td><td class="c no">—</td><td class="c">Thêm</td><td class="c">Thêm, sửa, xóa</td></tr>
-    <tr><td>Duyệt yêu cầu sửa</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
     <tr><td>Quản lý tài khoản</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
     <tr><td>Đồng bộ lại Google Sheet</td><td class="c no">—</td><td class="c no">—</td><td class="c">chỉ <code>bao.lt</code></td></tr>
   </table>
-  <p><b>Chỉ xem</b> dành cho người chỉ cần tra cứu, xem báo cáo và in. Tài khoản này không có nút thêm phiếu, thêm dòng hay yêu cầu sửa. Cần đổi vai trò thì nhờ Admin.</p>
+  <p><b>Chỉ xem</b> dành cho người chỉ cần tra cứu, xem báo cáo và in. Tài khoản này không thêm, sửa hay xóa được gì. Cần đổi vai trò thì nhờ Admin.</p>
+
+  <h3>Đổi mật khẩu</h3>
+  <ol class="steps">
+    <li>Bấm biểu tượng <b>chìa khóa</b> cạnh tên bạn ở góc trên menu (trên điện thoại: mở menu ☰ rồi bấm chìa khóa).</li>
+    <li>Nhập <b>mật khẩu hiện tại</b>, rồi <b>mật khẩu mới</b> (ít nhất 6 ký tự, khác mật khẩu cũ) và nhập lại cho khớp.</li>
+    <li>Bấm <span class="btn red">Đổi mật khẩu</span>. Lần đăng nhập sau dùng mật khẩu mới.</li>
+  </ol>
+  <div class="box tip"><span class="h">Mẹo</span>Mật khẩu do Admin đặt lại hoặc đã gửi qua tin nhắn nên đổi ngay sau lần đăng nhập đầu tiên.</div>
 </section>
 
 <!-- ======================= 2. MÀN HÌNH CHÍNH ======================= -->
@@ -248,7 +256,7 @@
   <div class="shot-block">
     <figure><img src="hinh/v2/03-tong-quan.jpg" alt="Màn hình chính"><figcaption>Trang Nhập phiếu — trang mở đầu tiên sau khi đăng nhập.</figcaption></figure>
     <ul class="legend">
-      <li><span class="n">1</span><span><b>Menu</b> dạng khung kính mờ bên trái, bấm để chuyển trang; mục đang mở sáng lên. Phía trên là các mục chính: Nhập phiếu, Bảng kiểm, In thống kê, Báo cáo, Danh mục, Luồng công việc. Bên dưới có nhóm <b>Trợ giúp</b> (Giới thiệu, Hướng dẫn sử dụng) và, chỉ với Admin, nhóm <b>Admin</b> (Yêu cầu sửa, Quản lý người dùng). Hai nhóm này đang thu lại: bấm tên nhóm (mũi tên &gt; bên phải) để mở, bấm lần nữa để đóng. Nhóm tự mở khi bạn đang ở một trang bên trong nó. Hướng dẫn sử dụng mở ngay trong phần mềm, menu vẫn còn bên trái.</span></li>
+      <li><span class="n">1</span><span><b>Menu</b> dạng khung kính mờ bên trái, bấm để chuyển trang; mục đang mở sáng lên. Phía trên là các mục chính: Nhập phiếu, Bảng kiểm, In thống kê, Báo cáo, Danh mục, Luồng công việc. Bên dưới có nhóm <b>Trợ giúp</b> (Giới thiệu, Hướng dẫn sử dụng) và, chỉ với Admin, nhóm <b>Admin</b> (Quản lý người dùng). Hai nhóm này đang thu lại: bấm tên nhóm (mũi tên &gt; bên phải) để mở, bấm lần nữa để đóng. Nhóm tự mở khi bạn đang ở một trang bên trong nó. Hướng dẫn sử dụng mở ngay trong phần mềm, menu vẫn còn bên trái.</span></li>
       <li><span class="n">2</span><span><b>Số liệu tháng này</b>: số phiếu, số dòng bảng kiểm, tổng khối lượng (kg). Nút <span class="btn">Ẩn số liệu</span> thu gọn.</span></li>
       <li><span class="n">3</span><span><b>Bộ lọc</b>: tìm nhanh và khoảng ngày (chương 6). Nút <span class="btn">Ẩn bộ lọc</span> thu gọn.</span></li>
       <li><span class="n">4</span><span><span class="btn red">+ Thêm phiếu</span> (phím <kbd>N</kbd>). Tài khoản Chỉ xem không có nút này.</span></li>
@@ -269,9 +277,8 @@
       <p>Người khác thêm, sửa, xóa thì bảng của bạn <b>tự đổi theo ngay</b> — không cần tải lại trang.</p>
       <h3>Thông báo</h3>
       <ul>
-        <li><b>Thông báo nổi</b> ở góc màn hình: đã lưu, đã xóa, yêu cầu sửa được duyệt / từ chối…</li>
-        <li><b>Thanh nhắc vàng / đỏ</b> ở đầu trang khi bạn còn phiếu hoặc dòng thiếu thông tin (chương 7).</li>
-        <li>Số màu cam trên menu (Admin): số mục đang chờ duyệt. Khi nhóm <b>Admin</b> đang đóng, số tổng (tài khoản chờ duyệt + yêu cầu sửa) hiện ở dòng Admin; khi mở nhóm, mỗi mục <b>Yêu cầu sửa</b> / <b>Quản lý người dùng</b> có số riêng.</li>
+        <li><b>Thông báo nổi</b> ở góc màn hình: đã lưu, đã xóa, báo lỗi…</li>
+        <li>Số màu cam trên menu (Admin): số tài khoản đang chờ duyệt, hiện ở dòng <b>Admin</b> và ở mục <b>Quản lý người dùng</b>.</li>
       </ul>
       <h3>Nhiều người cùng làm</h3>
       <ul>
@@ -306,7 +313,7 @@
       <li><span class="n">6</span><span><span class="btn">Hủy</span> — bỏ dòng đang nhập, trả lại số TK.</span></li>
     </ul>
   </div>
-  <div class="box note"><span class="h">Hết 5 phút mà chưa lưu</span>Dòng nhập tự hủy, số TK được trả lại. Nên lưu sớm rồi bổ sung sau (trong 24 giờ).</div>
+  <div class="box note"><span class="h">Hết 5 phút mà chưa lưu</span>Dòng nhập tự hủy, số TK được trả lại. Nên lưu sớm rồi bổ sung sau — sửa lại lúc nào cũng được.</div>
 
   <h3>Ô chọn có gợi ý</h3>
   <div class="shot-block">
@@ -367,9 +374,8 @@
     <div>
       <h3>Ai được sửa / xóa</h3>
       <ul>
-        <li>Người tạo: phiếu của mình, <b>trong 24 giờ</b> kể từ lúc tạo.</li>
-        <li>Sau 24 giờ: nút <span class="btn">Yêu cầu sửa</span> hiện ở cột Thao tác — xem chương 7.</li>
-        <li>Admin: mọi phiếu, mọi lúc.</li>
+        <li><b>Sửa:</b> mọi tài khoản Người dùng và Admin sửa được <b>mọi phiếu, mọi lúc</b> — không cần là người tạo, không còn khóa 24 giờ.</li>
+        <li><b>Xóa:</b> người tạo trong <b>24 giờ</b> kể từ lúc tạo; Admin xóa mọi phiếu, mọi lúc.</li>
         <li>Tài khoản <b>Chỉ xem</b>: không sửa, không xóa.</li>
         <li>Rê chuột lên nút bị mờ để xem lý do không bấm được.</li>
       </ul>
@@ -408,6 +414,8 @@
     <li><b>NV xuất hàng</b>: để trống = theo phiếu (NV xuất TP/BTP; không có thì NV xuất VT đầu tiên). Chỉ chọn khi dòng này do người khác xuất.</li>
     <li><b>Nhập nhiều dòng cùng lúc</b>: bấm nút <b>+</b> trên dòng nhập (hoặc <span class="btn red">+ Thêm dòng</span>) để thêm dòng bên dưới, tự điền sẵn phiếu, ngày, công trình… của dòng trước. Xong bấm <span class="btn red">Lưu tất cả</span> (hoặc <span class="btn">Hủy tất cả</span>). Tối đa 20 dòng nhập cùng lúc; lưu lần lượt từ trên xuống, gặp dòng lỗi hoặc thiếu thông tin thì dừng ở dòng đó.</li>
     <li>Nhập thẳng trên bảng: bấm Sửa trên dòng để sửa tại chỗ như Google Sheets.</li>
+    <li><b>Nhà xe tự điền</b>: phiếu có số xe của công ty (12 xe) thì ô Nhà xe tự là <b>Xe DDC</b>; xe khác thì bạn chọn.</li>
+    <li><b>Dán nhiều ô một lần</b>: chép nhiều ô liền nhau (từ bảng trong phần mềm, Excel hoặc Google Sheet) rồi dán vào ô <b>Đơn vị nhận hàng</b>, <b>Loại hình xuất</b>, <b>Mặt hàng</b> hoặc <b>ĐVT</b> — các giá trị tự điền lần lượt từ ô đang dán sang phải (Đơn vị nhận → Loại hình xuất → Mặt hàng → ĐVT). Tên nào không có trong Danh mục thì bỏ qua và có thông báo dưới dòng.</li>
     <li>Số nhập kiểu Việt Nam: <b>dấu phẩy là thập phân</b> (<code>5,5</code>). Bảng hiển thị <code>1.234.567,89</code>.</li>
   </ul>
 </section>
@@ -435,37 +443,18 @@
   </ul>
 </section>
 
-<!-- ======================= 7. QUY TẮC 24 GIỜ ======================= -->
+<!-- ======================= 7. QUY TẮC "ĐỦ THÔNG TIN" ======================= -->
 <section class="chap" id="c7">
-  <div class="chap-head"><span class="big">7</span><h2>Quy tắc 24 giờ &amp; “đủ thông tin”</h2><span class="who">Mọi người</span></div>
-  <div class="goal"><b>Bạn sẽ làm gì:</b> biết khi nào được sửa, cách xin sửa sau 24 giờ, và vì sao có thể bị khóa thao tác.</div>
+  <div class="chap-head"><span class="big">7</span><h2>Ai được sửa, ai được xóa</h2><span class="who">Mọi người</span></div>
+  <div class="goal"><b>Bạn sẽ làm gì:</b> biết mình được sửa, được xóa những gì.</div>
 
-  <div class="flow">
-    <div class="st"><b>0 – 24 giờ</b>Người tạo tự sửa / xóa</div><span class="ar">→</span>
-    <div class="st"><b>Sau 24 giờ</b>Chỉ xem — bấm <i>Yêu cầu sửa</i></div><span class="ar">→</span>
-    <div class="st"><b>Admin duyệt</b>Được sửa thêm 24 giờ (không xóa)</div>
-  </div>
-
-  <h3>Yêu cầu sửa (sau 24 giờ)</h3>
-  <ol class="steps">
-    <li>Ở phiếu / dòng của bạn đã quá 24 giờ, bấm <span class="btn">Yêu cầu sửa</span> ở cột Thao tác, ghi lý do, gửi.</li>
-    <li>Cột Thao tác hiện nhãn <b>Chờ duyệt</b>. Admin được báo ngay.</li>
-    <li>Admin <b>duyệt</b> → bạn nhận thông báo, nhãn đổi thành <b>Sửa đến …</b> (24 giờ). Admin <b>từ chối</b> → thông báo kèm lý do.</li>
-  </ol>
-
-  <h3>Phiếu và dòng phải đủ thông tin trong 24 giờ</h3>
   <table>
-    <thead><tr><th style="width:17%"></th><th>Bắt buộc có</th><th style="width:27%">Được để trống</th></tr></thead>
-    <tr><td><b>Phiếu</b></td><td>Ngày xuất, Số lệnh VC, Phân loại VC, Số xe, Tài xế/phụ xe, và NV xuất TP/BTP <i>hoặc</i> ít nhất 1 NV xuất VT</td><td>Ghi chú</td></tr>
-    <tr><td><b>Dòng bảng kiểm</b></td><td>Số phiếu TK, Số phiếu xuất kho, Công trình, Đơn vị giao, Đơn vị nhận, Loại hình xuất, Mặt hàng, ĐVT, Số lượng, Khối lượng</td><td>Hạng mục, Nhà xe, NV xuất hàng, Ghi chú</td></tr>
+    <thead><tr><th>Thao tác</th><th class="c">Chỉ xem</th><th class="c">Người dùng</th><th class="c">Admin</th></tr></thead>
+    <tr><td><b>Sửa</b> phiếu, dòng bảng kiểm</td><td class="c no">—</td><td class="c yes">✓ mọi phiếu, mọi lúc</td><td class="c yes">✓</td></tr>
+    <tr><td><b>Xóa</b> trong 24 giờ kể từ lúc tạo</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓</td></tr>
+    <tr><td><b>Xóa</b> sau 24 giờ</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
   </table>
-  <div class="two">
-    <div class="box note" style="margin:0"><span class="h">Thanh vàng — còn hạn</span>Được lưu tạm khi chưa đủ. Thanh vàng đầu trang cho biết bạn còn mấy phiếu / dòng thiếu thông tin (hạn điền: 24 giờ từ lúc tạo). Bấm <span class="btn">Xem</span> → mỗi mục ghi thiếu ô nào và hạn điền đủ lúc mấy giờ; bấm tên phiếu / dòng để mở đúng chỗ.</div>
-    <div class="box warn" style="margin:0"><span class="h">Thanh đỏ — quá 24 giờ vẫn thiếu</span>Thanh đỏ ghi “Bạn đang bị khóa thao tác” và luôn hiện danh sách mục thiếu. Bạn <b>không thêm mới, không sửa / xóa phiếu khác — cho đến khi điền đủ</b>. Các mục thiếu vẫn sửa được ngay.</div>
-  </div>
-  <figure style="margin:10px 0 0"><img src="hinh/v2/21-thanh-vang.jpg" alt="Thanh vàng: danh sách phiếu và dòng còn thiếu, kèm hạn điền đủ" style="display:block;width:100%;border:1px solid rgba(0,0,0,.12);border-radius:8px"><figcaption style="font-size:.85em;color:#555;margin-top:4px">Thanh vàng (còn hạn): bấm Xem để thấy từng mục thiếu và hạn điền đủ.</figcaption></figure>
-  <figure style="margin:10px 0 0"><img src="hinh/v2/22-thanh-do.jpg" alt="Thanh đỏ: bị khóa thao tác, luôn hiện danh sách mục thiếu" style="display:block;width:100%;border:1px solid rgba(0,0,0,.12);border-radius:8px"><figcaption style="font-size:.85em;color:#555;margin-top:4px">Thanh đỏ (quá 24 giờ): bị khóa thao tác, danh sách mục thiếu luôn hiện.</figcaption></figure>
-  <p style="margin-top:8px">Điền đủ là tự mở khóa. Dữ liệu thiếu <b>không bị xóa</b>.</p>
+  <div class="box note"><span class="h">Không còn khóa</span>Không còn nút “Yêu cầu sửa”, và <b>không còn thanh vàng / thanh đỏ</b> nhắc điền đủ thông tin. Phiếu hoặc dòng còn thiếu thông tin vẫn được giữ nguyên, <b>không bị khóa thao tác</b> và không bị xóa; bạn bổ sung lúc nào cũng được.</div>
 </section>
 
 <!-- ======================= 8. IN ======================= -->
@@ -493,6 +482,13 @@
         <li>Phiếu chưa có dòng bảng kiểm có cảnh báo màu vàng.</li>
         <li>Ô “NV xuất kho” trên bản in: NV xuất TP/BTP, không có thì NV xuất VT đầu tiên.</li>
         <li>Có người sửa trong lúc bạn đang xem → bản xem trước tự cập nhật.</li>
+      </ul>
+      <h3>Kéo giãn cột và dòng trước khi in</h3>
+      <ul>
+        <li><b>Cột:</b> rê chuột vào mép phải ô tiêu đề cột, khi con trỏ đổi thành mũi tên ↔ thì kéo. Cột này rộng ra bao nhiêu thì cột bên cạnh hẹp đi bấy nhiêu, nên bảng <b>luôn vừa chiều ngang trang</b>.</li>
+        <li><b>Dòng:</b> rê chuột sát mép dưới của dòng (ở ô nào cũng được), khi con trỏ đổi thành mũi tên ↕ thì kéo lên xuống để dòng cao hơn.</li>
+        <li>Bấm <span class="btn">Đặt lại cỡ</span> (phía trên bảng) để về cỡ mặc định. Cỡ đã chỉnh chỉ dùng cho lần xem này — đổi phiếu hoặc tải lại trang là về mặc định.</li>
+        <li>Hai ô nền vàng (ghi chú dòng tổng, khối lượng theo phiếu cân) gõ thêm được trước khi in; không lưu vào hệ thống.</li>
       </ul>
     </div>
   </div>
@@ -568,7 +564,15 @@
 <!-- ======================= 11. ĐIỆN THOẠI ======================= -->
 <section class="chap" id="c11">
   <div class="chap-head"><span class="big">11</span><h2>Dùng trên điện thoại</h2><span class="who">Mọi người</span></div>
-  <div class="goal"><b>Bạn sẽ làm gì:</b> nhập phiếu, tra cứu và in ngay trên điện thoại — mở cùng địa chỉ web bằng Chrome / Safari.</div>
+  <div class="goal"><b>Bạn sẽ làm gì:</b> nhập phiếu, tra cứu và in ngay trên điện thoại — mở cùng địa chỉ web bằng Chrome / Safari. Giao diện điện thoại làm theo kiểu ứng dụng.</div>
+  <ul>
+    <li><b>Thanh tab dưới đáy</b>: chuyển nhanh giữa Nhập phiếu, Bảng kiểm, In thống kê, Báo cáo và Thêm (menu đầy đủ). Thanh trên cùng hiện tên trang.</li>
+    <li><b>Nút “+” nổi</b> ở góc phải dưới: thêm phiếu / thêm dòng.</li>
+    <li><b>Thẻ gọn</b>: mỗi phiếu / dòng là một thẻ, chạm để mở rộng xem đủ thông tin; nút <b>…</b> ở góc thẻ mở Sửa / In / Xóa.</li>
+    <li><b>Bộ lọc gọn</b> ở đầu trang. Thanh chuyển trang <b>luôn hiện</b> ngay trên thanh tab — không cần kéo xuống cuối danh sách.</li>
+    <li>Khung nhập (thêm / sửa) <b>trượt từ dưới lên</b>.</li>
+    <li>Trên điện thoại, giao diện này luôn được dùng, kể cả khi trình duyệt bật “Trang cho máy tính”.</li>
+  </ul>
   <div class="phones">
     <div class="phone"><div class="frame"><img src="hinh/v2/m1-nhap-phieu.jpg" alt=""></div><div class="cap"><b>Danh sách dạng thẻ.</b> <span class="n">1</span> nút ☰ mở menu · <span class="n">2</span> Thêm phiếu. Mỗi thẻ hiện đủ thông tin, nút Sửa / In / Xóa ở góc phải.</div></div>
     <div class="phone"><div class="frame"><img src="hinh/v2/m2-menu.jpg" alt=""></div>
@@ -580,14 +584,14 @@
     <div class="phone"><div class="frame"><img src="hinh/v2/m5-in.jpg" alt=""></div><div class="cap"><b>In thống kê</b> — chọn số phiếu, bấm In hoặc chia sẻ PDF.</div></div>
     <div class="phone"><div class="frame"><img src="hinh/v2/02m-dang-nhap-dt.jpg" alt=""></div><div class="cap"><b>Đăng nhập</b> trên điện thoại.</div></div>
   </div>
-  <div class="box tip"><span class="h">Mẹo</span>Thêm trang vào màn hình chính: Chrome → ⋮ → <i>Thêm vào màn hình chính</i>; Safari → Chia sẻ → <i>Thêm vào MH chính</i>. Lần sau mở như một ứng dụng.</div>
+  <div class="box tip"><span class="h">Cài như ứng dụng</span>Chrome / Edge trên Android: bấm <b>Cài ứng dụng</b> trong menu (nếu hiện) hoặc ⋮ → <i>Thêm vào màn hình chính</i>. iPhone (Safari): Chia sẻ → <i>Thêm vào MH chính</i>. Lần sau mở có biểu tượng riêng, như một ứng dụng.</div>
 </section>
 
 <!-- ======================= 12. ADMIN ======================= -->
 <section class="chap" id="c12">
   <div class="chap-head"><span class="big">12</span><h2>Dành cho Admin</h2><span class="who">Admin</span></div>
-  <div class="goal"><b>Bạn sẽ làm gì:</b> quản lý tài khoản nhân viên, đổi vai trò, duyệt yêu cầu sửa và đồng bộ lại Google Sheet.</div>
-  <div class="box tip"><span class="h">Tìm ở đâu</span>Hai trang của Admin nằm trong nhóm <b>Admin</b> ở cuối menu (bấm tên nhóm để mở): <b>Yêu cầu sửa</b> và <b>Quản lý người dùng</b>. Người dùng và Chỉ xem không thấy nhóm này.</div>
+  <div class="goal"><b>Bạn sẽ làm gì:</b> quản lý tài khoản nhân viên, đổi vai trò, đặt lại mật khẩu và đồng bộ lại Google Sheet.</div>
+  <div class="box tip"><span class="h">Tìm ở đâu</span>Trang của Admin nằm trong nhóm <b>Admin</b> ở cuối menu (bấm tên nhóm để mở): <b>Quản lý người dùng</b>. Người dùng và Chỉ xem không thấy nhóm này.</div>
   <h3>Quản lý người dùng</h3>
   <div class="shot-block">
     
@@ -617,15 +621,7 @@
     <li>Khi tạo tài khoản có ô <b>Vai trò</b>. Người chỉ cần xem báo cáo, tra cứu, in thì chọn <b>Chỉ xem</b>; đổi lại bằng nút Sửa.</li>
   </ul>
 
-  <h3>Yêu cầu sửa</h3>
-  <div class="shot-block">
-    <figure><img src="hinh/v2/15-yeu-cau-sua.jpg" alt="Yêu cầu sửa"><figcaption>Lọc theo Chờ duyệt / Đã duyệt / Từ chối / Tất cả (ảnh chụp lúc không có yêu cầu chờ duyệt).</figcaption></figure>
-  </div>
-  <ul>
-    <li>Mở nhóm <b>Admin</b> → <b>Yêu cầu sửa</b>; có số đếm cam khi có yêu cầu mới. Xem lý do → <span class="btn red">Duyệt</span> (mở sửa 24 giờ) hoặc <span class="btn">Từ chối</span> (nên ghi lý do).</li>
-    <li>Duyệt chỉ cho phép <b>sửa</b>, không cho phép xóa.</li>
-    <li>Giữ danh mục NV xuất TP/BTP đúng người — ô chọn và việc tự điền tên dựa vào đây.</li>
-  </ul>
+  <p>Giữ danh mục NV xuất TP/BTP đúng người — ô chọn và việc tự điền tên dựa vào đây.</p>
   <h3>Đồng bộ Google Sheet</h3>
   <ul>
     <li>Mỗi lần thêm, sửa, xóa phiếu hoặc dòng bảng kiểm, dữ liệu được <b>tự ghi sang file Google Sheet</b> (2 tab: Phiếu thống kê, Bảng kiểm). Không cần làm gì thêm.</li>
@@ -654,20 +650,20 @@
   <table>
     <thead><tr><th style="width:38%">Tình huống</th><th>Cách xử lý</th></tr></thead>
     <tr><td>Không thấy phiếu / dòng tạo hôm trước</td><td>Trang đang lọc “hôm nay” — bấm <span class="btn">Xóa bộ lọc</span> hoặc chọn lại khoảng ngày.</td></tr>
-    <tr><td>Không bấm được Sửa / Xóa</td><td>Đã quá 24 giờ hoặc không phải phiếu của bạn → gửi Yêu cầu sửa. Nếu thanh đỏ đang hiện: điền đủ các mục thiếu trước.</td></tr>
+    <tr><td>Không bấm được Xóa (nút mờ)</td><td>Chỉ người tạo trong 24 giờ hoặc Admin được xóa. Sửa thì ai cũng sửa được. </td></tr>
     <tr><td>Không thấy nút Thêm phiếu / Thêm dòng</td><td>Tài khoản của bạn là <b>Chỉ xem</b>. Nhờ Admin đổi sang Người dùng nếu cần nhập.</td></tr>
     <tr><td>Số liệu Báo cáo khác số bạn nhớ</td><td>Báo cáo lấy từ Bảng kiểm theo ngày xuất, làm tròn đến tấn. Kiểm tra lại năm / tháng / khoảng ngày đang chọn.</td></tr>
-    <tr><td>Bị báo “Tài khoản đã đăng nhập ở nơi khác”</td><td>Có người vừa đăng nhập cùng tài khoản ở máy khác (mỗi tài khoản chỉ dùng một máy). Nếu không phải bạn thì <b>đổi mật khẩu</b> bằng cách nhờ Admin đặt lại mật khẩu (chương 12).</td></tr>
+    <tr><td>Bị báo “Tài khoản đã đăng nhập ở nơi khác”</td><td>Có người vừa đăng nhập cùng tài khoản ở máy khác (mỗi tài khoản chỉ dùng một máy). Nếu không phải bạn thì <b>đổi mật khẩu ngay</b> (biểu tượng chìa khóa cạnh tên bạn ở menu, chương 1).</td></tr>
     <tr><td>Google Sheet chưa thấy dữ liệu mới</td><td>Tải lại Google Sheet. Vẫn thiếu thì nhờ tài khoản <code>bao.lt</code> bấm <span class="btn">Đồng bộ Google Sheet</span>.</td></tr>
-    <tr><td>Báo “còn phiếu/dòng quá 24 giờ chưa điền đủ”</td><td>Mở các mục trong thanh đỏ đầu trang, điền đủ ô còn thiếu.</td></tr>
     <tr><td>Dòng nhập tự biến mất</td><td>Hết 5 phút giữ số mà chưa lưu. Bấm Thêm phiếu lại; nên lưu sớm rồi bổ sung sau.</td></tr>
     <tr><td>Không tìm thấy tên trong ô chọn</td><td>Thêm ở <b>Danh mục</b> đúng nhóm.</td></tr>
     <tr><td>Tên mình không tự điền vào NV xuất</td><td>Họ tên tài khoản phải giống hệt tên trong danh mục NV xuất — nhờ Admin sửa.</td></tr>
     <tr><td>Đăng ký báo “thử lại sau”</td><td>Mạng đã gửi quá 5 lần đăng ký trong 1 giờ, hoặc đang có 20 tài khoản chờ duyệt. Đợi hoặc nhờ Admin tạo tài khoản.</td></tr>
     <tr><td>Bản in bị lệch, có đầu / chân trang lạ</td><td>Khổ A4, lề Mặc định, tắt “Đầu trang và chân trang”, tỉ lệ 100%.</td></tr>
+    <tr><td>Muốn đổi mật khẩu</td><td>Bấm biểu tượng chìa khóa cạnh tên bạn ở menu (chương 1).</td></tr>
     <tr><td>Quên mật khẩu</td><td>Liên hệ Admin để đặt lại.</td></tr>
     <tr><td>Không thấy Giới thiệu / Hướng dẫn sử dụng trên menu</td><td>Hai mục này nằm trong nhóm <b>Trợ giúp</b> (đang thu lại) — bấm tên nhóm để mở.</td></tr>
-    <tr><td>Không thấy Yêu cầu sửa / Quản lý người dùng</td><td>Chỉ Admin có nhóm <b>Admin</b> trên menu. Nếu bạn là Admin mà chưa thấy mục: bấm tên nhóm Admin để mở.</td></tr>
+    <tr><td>Không thấy Quản lý người dùng</td><td>Chỉ Admin có nhóm <b>Admin</b> trên menu. Nếu bạn là Admin mà chưa thấy mục: bấm tên nhóm Admin để mở.</td></tr>
   </table>
 
   <h3>Luồng công việc</h3>

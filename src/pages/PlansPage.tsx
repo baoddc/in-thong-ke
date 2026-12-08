@@ -26,7 +26,6 @@ import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { useToast } from '../components/ui/Toast'
 import { DELETE_DENIED_HINT, EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
-import { BLOCKED_MSG, useIncomplete } from '../lib/useIncomplete'
 import CopyButton from '../components/ui/CopyButton'
 import { useProfile } from '../lib/useProfile'
 import { pushToSheet } from '../lib/sheetSync'
@@ -73,10 +72,9 @@ export default function PlansPage() {
   const stats = useMonthStats()
   const { profile } = useProfile()
   const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm, không sửa
-  const inc = useIncomplete() // D-029: phiếu/dòng thiếu quá 24h → khóa thao tác khác
   const canEdit = (r: PlanRow) => canEditRow(profile, r.created_by, r.created_at) // xóa (khi không bị khóa)
-  const canDelete = (r: PlanRow) => canEdit(r) && (!inc.blocked || inc.has('plan', r.id))
-  const canUpdate = (r: PlanRow) => inc.has('plan', r.id) || (!inc.blocked && canUpdateRow(profile))
+  const canDelete = (r: PlanRow) => canEdit(r)
+  const canUpdate = canUpdateRow(profile) // mọi tài khoản trừ Chỉ xem sửa được mọi phiếu/dòng
   const list = useListPage<PlanRow>(CFG, fetchPlans, 'transport_plans')
   const { p, update, reload } = list
   const searchRef = useRef<HTMLInputElement>(null)
@@ -87,17 +85,15 @@ export default function PlansPage() {
   // ≥ md: thêm bằng dòng nhập đầu bảng; điện thoại: modal như cũ. Dòng nhập dở được giữ nguyên khi đổi trang/lọc/sắp xếp.
   const inlineCtl = useRef<InlineControls | null>(null) // nút Lưu/Hủy trên PageHeader gọi đúng hành động của dòng nhập
   const [inlineBusy, setInlineBusy] = useState(false)
-  const { blocked } = inc
   const openNew = useCallback(() => {
     if (viewer) return // phím N cũng đi qua đây
-    if (blocked) return toast.error(BLOCKED_MSG)
     if (isBelowMd()) setModal({ plan: null }); else setInlineKey((k) => k ?? 0)
-  }, [viewer, blocked, toast])
+  }, [viewer])
   // D-030: sửa tại chỗ (≥ md, có quyền sửa): chính dòng đó thành dòng nhập; màn nhỏ hoặc chỉ xem → modal. Một dòng sửa tại một thời điểm.
   const [editingId, setEditingId] = useState<number | null>(null)
   const editCtl = useRef<InlineControls | null>(null)
   const openEdit = (r: PlanRow) => {
-    if (isBelowMd() || !canUpdate(r)) return setModal({ plan: r })
+    if (isBelowMd() || !canUpdate) return setModal({ plan: r })
     // đang sửa dòng khác: đóng nó trước (dở dang thì hỏi), không mất dữ liệu đang nhập
     if (editingId !== null && editingId !== r.id && editCtl.current && !editCtl.current.cancel()) return
     setEditingId(r.id)
@@ -135,7 +131,7 @@ export default function PlansPage() {
       key: 'tk', header: 'Số phiếu TK', sort: 'tk_number', nowrap: true, mobile: 'title',
       render: (r) => (
         <>
-        <button type="button" onClick={() => openEdit(r)} title={canUpdate(r) ? `Sửa phiếu ${r.tk_number}` : `Xem phiếu ${r.tk_number}`} data-testid={`open-${r.tk_number}`}
+        <button type="button" onClick={() => openEdit(r)} title={canUpdate ? `Sửa phiếu ${r.tk_number}` : `Xem phiếu ${r.tk_number}`} data-testid={`open-${r.tk_number}`}
           className="rounded font-bold text-primary underline-offset-2 transition-colors duration-150 hover:text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{r.tk_number}</button>
           <CopyButton value={r.tk_number} label={`Chép số phiếu ${r.tk_number}`} testId={`copy-${r.tk_number}`} />
           <EditingTag kind="plan" id={r.id} />
@@ -159,11 +155,11 @@ export default function PlansPage() {
       render: (r) => {
         return (
           <span className="inline-flex items-center gap-0.5">
-            <IconButton icon="edit" label={canUpdate(r) ? `Sửa phiếu ${r.tk_number}` : `Xem phiếu ${r.tk_number} (${EDIT_DENIED_HINT})`} onClick={() => openEdit(r)} data-testid={`edit-${r.tk_number}`} />
+            <IconButton icon="edit" label={canUpdate ? `Sửa phiếu ${r.tk_number}` : `Xem phiếu ${r.tk_number} (${EDIT_DENIED_HINT})`} onClick={() => openEdit(r)} data-testid={`edit-${r.tk_number}`} />
             <Link to={`/in-thong-ke?tk=${encodeURIComponent(r.tk_number)}`} className={iconButtonClass()} aria-label={`In phiếu ${r.tk_number}`} title={`In phiếu ${r.tk_number}`} data-testid={`print-${r.tk_number}`}>
               <Icon name="print" size={18} />
             </Link>
-            <IconButton icon="trash" tone="danger" label={canDelete(r) ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${canEdit(r) ? BLOCKED_MSG : DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
+            <IconButton icon="trash" tone="danger" label={canDelete(r) ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ plan: r, busy: false })} data-testid={`delete-${r.tk_number}`} />
           </span>
         )
@@ -231,7 +227,7 @@ export default function PlansPage() {
       )}
 
       {modal && (
-        <PlanFormModal plan={modal.plan} readOnly={!!modal.plan && !canUpdate(modal.plan)} lookups={lookups} onClose={() => setModal(null)}
+        <PlanFormModal plan={modal.plan} readOnly={!!modal.plan && !canUpdate} lookups={lookups} onClose={() => setModal(null)}
           onExpired={(msg) => { setModal(null); toast.error(msg) }}
           onSaved={(msg) => { setModal(null); toast.success(msg); void reload(); void stats.reload() }} />
       )}

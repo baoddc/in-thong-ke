@@ -8,7 +8,6 @@ import Icon, { type IconName } from './components/ui/Icon'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import { usePendingCount } from './lib/useAdminUsers'
-import IncompleteNotice from './components/IncompleteNotice'
 import PlansPage from './pages/PlansPage'
 import InspectionPage from './pages/InspectionPage'
 import PrintPage from './pages/PrintPage'
@@ -260,7 +259,6 @@ function LayoutBody({ email }: { email: string }) {
       )}
 
       <main key={pathname} id="noi-dung" className="min-w-0 flex-1 animate-fade-in p-3 max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] print:pb-0 md:flex md:rounded-3xl md:bg-surface md:min-h-0 md:flex-col md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:p-6 print:block print:overflow-visible print:rounded-none print:p-0">
-        <IncompleteNotice />
         <Outlet />
       </main>
 
