@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const plan = {
+const plan: Record<string, unknown> = {
   id: 7, tk_number: 'TK2026/10-471', created_at: '2026-10-28T14:16:09+00:00', transport_order_no: '008784',
   vehicle: { name: '51D-44521' }, driver: { name: 'Phạm Minh Luân' }, fg_exporter: { name: 'Lê Văn Chiêu' }, material_exporters: [],
 }
@@ -19,7 +19,7 @@ vi.mock('../lib/supabase', () => {
     for (const m of ['select', 'order', 'range', 'eq']) c[m] = () => c
     return c
   }
-  return { supabase: { from: (t: string) => (t === 'transport_plans' ? chain([{ id: 7, tk_number: 'TK2026/10-471' }], plan) : chain(rows)) } }
+  return { supabase: { from: (t: string) => (t === 'transport_plans' ? chain([{ id: 7, tk_number: 'TK2026/10-471' }], plan) : chain(rows)), rpc: () => Promise.resolve({ data: 'Nguyễn Thị Trang', error: null }) } }
 })
 
 import PrintPage from './PrintPage'
@@ -45,5 +45,12 @@ describe('PrintPage', () => {
     expect(screen.getByTestId('print-slips').textContent).toBe('3')
     expect(screen.getByTestId('print-carrier').textContent).toBe('Xe DDC')
     expect((screen.getByTestId('print-button') as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('phiếu không có NV xuất TP/BTP: in tên người tạo dòng bảng kiểm đầu tiên', async () => {
+    plan.fg_exporter = null
+    render(<MemoryRouter initialEntries={['/in-thong-ke?tk=TK2026%2F10-471']}><ToastProvider><PrintPage /></ToastProvider></MemoryRouter>)
+    expect(await screen.findByText('NGUYỄN THỊ TRANG')).toBeTruthy()
+    expect(screen.getByTestId('print-shipper').textContent).toBe('NGUYỄN THỊ TRANG')
   })
 })

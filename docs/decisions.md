@@ -197,3 +197,7 @@ Project riêng `in-thong-ke` (ref `sybzvaybffgkgiyvevsp`, ap-southeast-1), tạo
 ## D-0xx — Danh mục: mọi tài khoản được sửa/xóa (08/12/2026) — thay phần "user chỉ thêm" của D-013
 - Mọi tài khoản đang hoạt động, trừ **Chỉ xem**, được thêm/sửa/xóa mục Danh mục (RLS `lookup_items_update/delete` + hàm `delete_lookup_item` dùng `is_active_user()`; Chỉ xem vẫn bị chặn bởi chính sách restrictive).
 - Rủi ro đã nêu với chủ: ai cũng đổi/xóa được tên mục dùng chung (phiếu cũ vẫn giữ tên khi mục bị xóa/ẩn); lịch sử nằm ở nhật ký thao tác.
+
+## D-0xx — Bản in: NV xuất kho (10/12/2026) — thay quy tắc "NV xuất VT đầu tiên"
+- In NV xuất TP/BTP của phiếu; không có thì in họ tên **người tạo dòng bảng kiểm đầu tiên** của phiếu (RPC `plan_first_creator`, security definer vì user thường không đọc được `profiles` người khác).
+- Không còn lấy NV xuất VT cho ô này (ô "NV xuất hàng" ở Bảng kiểm vẫn mặc định theo `pickShipper` như cũ).

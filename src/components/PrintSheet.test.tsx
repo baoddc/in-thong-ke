@@ -52,17 +52,17 @@ describe('PrintSheet', () => {
     expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ VĂN CHIÊU')
   })
 
-  it('chỉ hiện 1 NV xuất: ưu tiên NV xuất TP/BTP, bỏ qua shipper_name của dòng', () => {
+  it('có NV xuất TP/BTP: in người đó, bỏ qua shipper_name của dòng và người tạo', () => {
     const p = { ...plan, fg_exporter: { name: 'Lê Văn Chiêu' } } as PlanRow
-    render(<PrintSheet plan={p} rows={[row({ shipper_name: 'Lê Duy Khánh' })]} />)
+    render(<PrintSheet plan={p} rows={[row({ shipper_name: 'Lê Duy Khánh' })]} creator="Nguyễn Thị Trang" />)
     expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ VĂN CHIÊU')
   })
 
-  it('không có NV xuất TP/BTP: lấy NV xuất vật tư đầu tiên theo sort_order', () => {
+  it('không có NV xuất TP/BTP: in người tạo dòng bảng kiểm đầu tiên (không lấy NV xuất vật tư)', () => {
     const m = (id: number, name: string, sort_order: number) => ({ sort_order, lookup: { id, name } })
-    const p = { ...plan, material_exporters: [m(2, 'Bình', 2), m(1, 'An', 1)] } as unknown as PlanRow
-    render(<PrintSheet plan={p} rows={[row({ shipper_name: 'Lê Duy Khánh' })]} />)
-    expect(screen.getByTestId('print-shipper').textContent).toBe('AN')
+    const p = { ...plan, material_exporters: [m(1, 'An', 1)] } as unknown as PlanRow
+    render(<PrintSheet plan={p} rows={[row({})]} creator="Nguyễn Thị Trang" />)
+    expect(screen.getByTestId('print-shipper').textContent).toBe('NGUYỄN THỊ TRANG')
   })
   it('2 ô gõ tay trước khi in (ghi chú dòng tổng, khối lượng theo phiếu cân): trống mặc định, gõ được, không đụng tổng tính sẵn', async () => {
     render(<PrintSheet plan={plan} rows={[row({ total_weight_kg: 933.48 })]} />)

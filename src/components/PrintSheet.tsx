@@ -1,6 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { formatDate } from '../lib/format'
-import { pickShipper } from '../lib/plans'
 import { carrierList, countSlips, formatDateTime, formatFixed2, sumField } from '../lib/printSummary'
 import type { PlanRow } from '../types/plan'
 import type { InspectionRow } from '../types/inspection'
@@ -22,8 +21,8 @@ const colGrip = 'absolute right-0 top-0 z-10 h-full w-1.5 translate-x-1/2 cursor
 const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap break-words leading-snug bg-amber-50 border border-dashed border-amber-400 rounded-sm px-0.5 text-center font-bold outline-none focus:bg-amber-100 placeholder:font-normal placeholder:text-amber-700/60 print:bg-transparent print:border-0 print:placeholder-transparent'
 
 // Bản in "Thống kê bàn giao phiếu xuất kho" theo mẫu mau-phieu-in.pdf (A4 đứng, vùng in 194mm).
-export default function PrintSheet({ plan, rows }: { plan: PlanRow; rows: InspectionRow[] }) {
-  const shipper = pickShipper(plan).toUpperCase()
+export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow; rows: InspectionRow[]; creator?: string }) {
+  const shipper = (plan.fg_exporter?.name || creator).toUpperCase() // NV xuất TP/BTP; không có → người tạo dòng bảng kiểm đầu tiên
   const driver = (plan.driver?.name ?? '').toUpperCase()
   const hasNote = rows.some((r) => r.note?.trim())
   const [totalNote, setTotalNote] = useState('')

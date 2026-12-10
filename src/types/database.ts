@@ -786,6 +786,10 @@ export type Database = {
         Args: { p_id: number }
         Returns: string
       }
+      plan_first_creator: {
+        Args: { p_plan_id: number }
+        Returns: string
+      }
       search_lookup_items: {
         Args: { p_kind: string; p_q: string; p_limit?: number }
         Returns: Database['public']['Tables']['lookup_items']['Row'][]

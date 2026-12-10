@@ -15,7 +15,7 @@ import type { PlanRow } from '../types/plan'
 import type { InspectionRow } from '../types/inspection'
 
 const SHEET_PX = 733 // 194mm @96dpi
-type Loaded = { tk: string; plan: PlanRow | null; rows: InspectionRow[] }
+type Loaded = { tk: string; plan: PlanRow | null; rows: InspectionRow[]; creator: string }
 
 export default function PrintPage() {
   const [params, setParams] = useSearchParams()
@@ -39,8 +39,11 @@ export default function PrintPage() {
       if (!alive) return
       const err = p.error ?? r?.error
       if (err) return setError(errorMessage(err))
+      // Không có NV xuất TP/BTP → in người tạo dòng bảng kiểm đầu tiên.
+      const c = plan && !plan.fg_exporter?.name ? await supabase.rpc('plan_first_creator', { p_plan_id: plan.id }) : null
+      if (!alive) return
       setError('')
-      setData({ tk, plan, rows: (r?.data ?? []) as unknown as InspectionRow[] })
+      setData({ tk, plan, rows: (r?.data ?? []) as unknown as InspectionRow[], creator: c?.data ?? '' })
     })()
     return () => { alive = false }
   }, [tk, attempt])
@@ -99,7 +102,7 @@ export default function PrintPage() {
       {plan && loaded && (
         <div className="overflow-x-auto rounded-card bg-stone-200 p-2 print:overflow-visible print:rounded-none print:bg-transparent print:p-0">
           <div ref={boxRef}>
-            <div className="print-zoom" style={{ zoom }}><PrintSheet key={plan.id} plan={plan} rows={loaded.rows} /></div>
+            <div className="print-zoom" style={{ zoom }}><PrintSheet key={plan.id} plan={plan} rows={loaded.rows} creator={loaded.creator} /></div>
           </div>
         </div>
       )}
