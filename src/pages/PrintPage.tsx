@@ -39,8 +39,8 @@ export default function PrintPage() {
       if (!alive) return
       const err = p.error ?? r?.error
       if (err) return setError(errorMessage(err))
-      // Không có NV xuất TP/BTP → in người tạo dòng bảng kiểm đầu tiên.
-      const c = plan && !plan.fg_exporter?.name ? await supabase.rpc('plan_first_creator', { p_plan_id: plan.id }) : null
+      // Bảng kiểm không dòng nào có NV xuất hàng → in người tạo dòng bảng kiểm đầu tiên.
+      const c = plan && !r?.data?.some((d) => d.shipper_name?.trim()) ? await supabase.rpc('plan_first_creator', { p_plan_id: plan.id }) : null
       if (!alive) return
       setError('')
       setData({ tk, plan, rows: (r?.data ?? []) as unknown as InspectionRow[], creator: c?.data ?? '' })

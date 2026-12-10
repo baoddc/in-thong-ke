@@ -8,7 +8,7 @@ const plan: Record<string, unknown> = {
   vehicle: { name: '51D-44521' }, driver: { name: 'Phạm Minh Luân' }, fg_exporter: { name: 'Lê Văn Chiêu' }, material_exporters: [],
 }
 const rows = [
-  { id: 1, plan_id: 7, export_date: '2026-10-28', warehouse_slip_no: '4900173522', quantity: 30, total_weight_kg: 12500.94, carrier_name: 'Xe DDC', receiving_unit_name: 'Kho Bình Chánh', unit_name: 'PCS' },
+  { id: 1, plan_id: 7, shipper_name: 'Lê Văn Chiêu', export_date: '2026-10-28', warehouse_slip_no: '4900173522', quantity: 30, total_weight_kg: 12500.94, carrier_name: 'Xe DDC', receiving_unit_name: 'Kho Bình Chánh', unit_name: 'PCS' },
   { id: 2, plan_id: 7, export_date: '2026-10-28', warehouse_slip_no: '4900173521', quantity: 27, total_weight_kg: 10019.16, carrier_name: 'Xe DDC' },
   { id: 3, plan_id: 7, export_date: '2026-10-28', warehouse_slip_no: '4900173562', quantity: 36, total_weight_kg: null, carrier_name: null },
 ]
@@ -47,8 +47,8 @@ describe('PrintPage', () => {
     expect((screen.getByTestId('print-button') as HTMLButtonElement).disabled).toBe(false)
   })
 
-  it('phiếu không có NV xuất TP/BTP: in tên người tạo dòng bảng kiểm đầu tiên', async () => {
-    plan.fg_exporter = null
+  it('bảng kiểm không có NV xuất hàng: in tên người tạo dòng bảng kiểm đầu tiên', async () => {
+    rows[0].shipper_name = ''
     render(<MemoryRouter initialEntries={['/in-thong-ke?tk=TK2026%2F10-471']}><ToastProvider><PrintPage /></ToastProvider></MemoryRouter>)
     expect(await screen.findByText('NGUYỄN THỊ TRANG')).toBeTruthy()
     expect(screen.getByTestId('print-shipper').textContent).toBe('NGUYỄN THỊ TRANG')

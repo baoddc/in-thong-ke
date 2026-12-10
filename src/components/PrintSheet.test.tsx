@@ -47,21 +47,20 @@ describe('PrintSheet', () => {
   })
 
   it('NV xuất hàng/tài xế in HOA có dấu', () => {
-    render(<PrintSheet plan={{ ...plan, driver: { name: 'phạm minh luân' }, fg_exporter: { name: 'Lê Văn Chiêu' } } as PlanRow} rows={[]} />)
+    render(<PrintSheet plan={{ ...plan, driver: { name: 'phạm minh luân' }, fg_exporter: { name: 'Lê Văn Chiêu' } } as PlanRow} rows={[row({ shipper_name: 'Lê Văn Chiêu' })]} />)
     expect(screen.getByTestId('print-driver').textContent).toBe('PHẠM MINH LUÂN')
     expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ VĂN CHIÊU')
   })
 
-  it('có NV xuất TP/BTP: in người đó, bỏ qua shipper_name của dòng và người tạo', () => {
+  it('NV xuất lấy từ bảng kiểm (dòng đầu có tên), không lấy từ phiếu nhập hay người tạo', () => {
     const p = { ...plan, fg_exporter: { name: 'Lê Văn Chiêu' } } as PlanRow
-    render(<PrintSheet plan={p} rows={[row({ shipper_name: 'Lê Duy Khánh' })]} creator="Nguyễn Thị Trang" />)
-    expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ VĂN CHIÊU')
+    render(<PrintSheet plan={p} rows={[row({ id: 1, shipper_name: null }), row({ id: 2, shipper_name: 'Lê Duy Khánh' })]} creator="Nguyễn Thị Trang" />)
+    expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ DUY KHÁNH')
   })
 
-  it('không có NV xuất TP/BTP: in người tạo dòng bảng kiểm đầu tiên (không lấy NV xuất vật tư)', () => {
-    const m = (id: number, name: string, sort_order: number) => ({ sort_order, lookup: { id, name } })
-    const p = { ...plan, material_exporters: [m(1, 'An', 1)] } as unknown as PlanRow
-    render(<PrintSheet plan={p} rows={[row({})]} creator="Nguyễn Thị Trang" />)
+  it('bảng kiểm không có NV xuất: in người tạo dòng bảng kiểm đầu tiên (kể cả phiếu nhập có NV xuất)', () => {
+    const p = { ...plan, fg_exporter: { name: 'Lê Văn Chiêu' } } as PlanRow
+    render(<PrintSheet plan={p} rows={[row({ shipper_name: null })]} creator="Nguyễn Thị Trang" />)
     expect(screen.getByTestId('print-shipper').textContent).toBe('NGUYỄN THỊ TRANG')
   })
   it('2 ô gõ tay trước khi in (ghi chú dòng tổng, khối lượng theo phiếu cân): trống mặc định, gõ được, không đụng tổng tính sẵn', async () => {

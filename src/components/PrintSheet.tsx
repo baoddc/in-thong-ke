@@ -22,7 +22,7 @@ const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap b
 
 // Bản in "Thống kê bàn giao phiếu xuất kho" theo mẫu mau-phieu-in.pdf (A4 đứng, vùng in 194mm).
 export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow; rows: InspectionRow[]; creator?: string }) {
-  const shipper = (plan.fg_exporter?.name || creator).toUpperCase() // NV xuất TP/BTP; không có → người tạo dòng bảng kiểm đầu tiên
+  const shipper = (rows.find((r) => r.shipper_name?.trim())?.shipper_name || creator).toUpperCase() // NV xuất hàng của bảng kiểm; không có → người tạo dòng đầu tiên
   const driver = (plan.driver?.name ?? '').toUpperCase()
   const hasNote = rows.some((r) => r.note?.trim())
   const [totalNote, setTotalNote] = useState('')
