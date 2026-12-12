@@ -15,7 +15,9 @@ import InspectionInlineRow, { type FillCell } from '../components/InspectionInli
 import ListToolbar from '../components/ListToolbar'
 import { DraftRows, EditingTag } from '../components/PresenceViews'
 import { Badge, PersonChip } from '../components/ui/Badge'
-import Button, { IconButton } from '../components/ui/Button'
+import { Link } from 'react-router-dom'
+import Button, { IconButton, iconButtonClass } from '../components/ui/Button'
+import Icon from '../components/ui/Icon'
 import { Collapsible, PanelToggle } from '../components/ui/Collapsible'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import DataTable, { type Column } from '../components/ui/DataTable'
@@ -156,6 +158,11 @@ export default function InspectionPage() {
         return (
           <span className="inline-flex items-center gap-0.5">
             <IconButton icon="edit" label={canUpdate ? 'Sửa dòng' : `Xem dòng (${EDIT_DENIED_HINT})`} onClick={() => openRow(r)} data-testid={`edit-${r.id}`} />
+            {r.tk_number && ( // dòng cũ chưa có số phiếu TK thì không có bản in
+              <Link to={`/in-thong-ke?tk=${encodeURIComponent(r.tk_number)}`} className={iconButtonClass()} aria-label={`In phiếu ${r.tk_number}`} title={`In phiếu ${r.tk_number}`} data-testid={`print-${r.id}`}>
+                <Icon name="print" size={18} />
+              </Link>
+            )}
             <IconButton icon="trash" tone="danger" label={canUpdate ? 'Xóa dòng' : `Không xóa được: ${EDIT_DENIED_HINT}`} disabled={!canUpdate}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ row: r, busy: false })} data-testid={`delete-${r.id}`} />
           </span>

@@ -71,6 +71,14 @@ describe('InspectionPage', () => {
     expect(screen.getByTestId('page-total').textContent).toBe('· tổng 41.800 dòng')
   })
 
+  it('nút In ở cột Thao tác: dòng có số TK mở bản in của phiếu đó; dòng cũ không có số TK thì không có nút', async () => {
+    h.rows = [oldRow, { ...oldRow, id: 10, plan_id: 3, tk_number: 'TK2026/12-213' }]
+    renderPage()
+    const link = (await screen.findByTestId('print-10')).closest('a')!
+    expect(link.getAttribute('href')).toBe('/in-thong-ke?tk=TK2026%2F12-213')
+    expect(screen.queryByTestId('print-9')).toBeNull()
+  })
+
   it('đếm và dữ liệu trang đều qua RPC; lỗi đếm vẫn hiện dòng, chỉ "Trang x"', async () => {
     h.countError = { message: 'boom' }
     renderPage()
