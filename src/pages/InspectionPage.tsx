@@ -11,7 +11,7 @@ import { isBelowMd, usePersistentToggle } from '../lib/usePersistentToggle'
 import { AuditCell } from '../components/AuditInfo'
 import type { InlineControls } from '../components/ui/InlineEntryRow'
 import InspectionFormModal from '../components/InspectionFormModal'
-import InspectionInlineRow from '../components/InspectionInlineRow'
+import InspectionInlineRow, { type FillCell } from '../components/InspectionInlineRow'
 import ListToolbar from '../components/ListToolbar'
 import { DraftRows, EditingTag } from '../components/PresenceViews'
 import { Badge, PersonChip } from '../components/ui/Badge'
@@ -41,7 +41,10 @@ const fetchRows: Fetcher = async (p) => {
 }
 
 const MAX_NEW_ROWS = 20 // số dòng nhập mở cùng lúc
-type NewRow = { key: number; seed?: InspectionForm; ctl: MutableRefObject<InlineControls | null>; nextSeed: MutableRefObject<(() => InspectionForm) | null> }
+type NewRow = {
+  key: number; seed?: InspectionForm; ctl: MutableRefObject<InlineControls | null>; nextSeed: MutableRefObject<(() => InspectionForm) | null>
+  fill: MutableRefObject<FillCell | null>; queue: [string, string][] // dán cột: điền ô của dòng này (queue: dòng chưa kịp hiện)
+}
 const DASH = '—' // dòng cũ chưa có số phiếu TK
 
 export default function InspectionPage() {
@@ -60,21 +63,34 @@ export default function InspectionPage() {
   const [newRows, setNewRows] = useState<NewRow[]>([]) // ctl: Lưu/Hủy của từng dòng, để nút trên PageHeader gọi đúng
   const inline = newRows.length > 0
   const nextKey = useRef(1)
-  const makeRow = (seed?: InspectionForm): NewRow => ({ key: nextKey.current++, seed, ctl: { current: null }, nextSeed: { current: null } }) // chỉ gọi trong hàm xử lý bấm nút
+  const makeRow = (seed?: InspectionForm): NewRow => ({ key: nextKey.current++, seed, ctl: { current: null }, nextSeed: { current: null }, fill: { current: null }, queue: [] }) // chỉ gọi trong hàm xử lý bấm nút
   const [editingId, setEditingId] = useState<number | null>(null) // dòng đang sửa tại chỗ (D-030); chỉ một dòng, và không cùng lúc với dòng thêm mới
   // ≥ md: thêm bằng dòng nhập đầu bảng; điện thoại: modal như cũ. Dòng nhập dở được giữ nguyên khi đổi trang/lọc/sắp xếp.
   const editCtl = useRef<InlineControls | null>(null) // dòng đang sửa (để hỏi trước khi đóng)
   const [inlineBusy, setInlineBusy] = useState(false)
   const [savingAll, setSavingAll] = useState(false)
   /** Thêm `count` dòng nhập mới, điền sẵn phiếu/ngày/công trình… (`seed`, hoặc của dòng cuối). Tối đa MAX_NEW_ROWS dòng cùng lúc. */
-  const addRows = useCallback((count: number, seed?: InspectionForm) => {
+  const addRows = useCallback((count: number, seed?: InspectionForm): NewRow[] => {
     const room = MAX_NEW_ROWS - newRows.length
-    if (room <= 0) return toast.error(`Tối đa ${MAX_NEW_ROWS} dòng nhập cùng lúc. Hãy lưu bớt rồi thêm tiếp.`)
+    if (room <= 0) { toast.error(`Tối đa ${MAX_NEW_ROWS} dòng nhập cùng lúc. Hãy lưu bớt rồi thêm tiếp.`); return [] }
     const from = seed ?? newRows[newRows.length - 1]?.nextSeed.current?.()
     const add = Array.from({ length: Math.min(count, room) }, () => makeRow(from))
     if (count > room) toast.error(`Chỉ thêm được ${room} dòng (tối đa ${MAX_NEW_ROWS} dòng nhập cùng lúc).`)
     setNewRows((rs) => [...rs, ...add])
+    return add
   }, [newRows, toast])
+  /** Dán một cột nhiều dòng (Excel/Sheet) vào ô `col` của dòng `fromKey`: giá trị đầu cho dòng đó, các giá trị sau cho các dòng bên dưới; thiếu dòng thì thêm. */
+  function pasteColumn(fromKey: number, col: string, values: string[]) {
+    const i = newRows.findIndex((r) => r.key === fromKey)
+    const need = i + values.length - newRows.length
+    const rows = need > 0 ? [...newRows, ...addRows(need)] : newRows
+    values.forEach((v, j) => {
+      const r = rows[i + j]
+      if (!r || !v) return
+      if (r.fill.current) void r.fill.current(col, v)
+      else r.queue.push([col, v]) // dòng vừa thêm, chưa hiện: tự điền khi hiện
+    })
+  }
   const openNew = useCallback(() => {
     if (viewer) return // phím N cũng đi qua đây
     if (isBelowMd()) return setModal({ row: null })
@@ -83,9 +99,19 @@ export default function InspectionPage() {
     if (newRows.length === 0) setNewRows([makeRow()])
     else addRows(1) // đang mở dòng nhập: bấm "Thêm dòng" / phím N là thêm tiếp một dòng
   }, [viewer, newRows.length, addRows])
-  /** Đóng mọi dòng nhập; dòng nào đang gõ dở thì hỏi từng dòng. false = người dùng giữ lại (dừng, không mất dữ liệu). */
+  const dirtyCount = () => newRows.filter((r) => r.ctl.current?.dirty()).length
+  const [confirmCancel, setConfirmCancel] = useState(0) // > 0: đang hỏi bỏ ngần ấy dòng nhập dở
+  /** Nút "Hủy" trên đầu trang: có dòng gõ dở thì hiện hộp xác nhận (một lần cho tất cả), không thì đóng luôn. */
+  function askCancelNew() {
+    const n = dirtyCount()
+    if (n) setConfirmCancel(n)
+    else setNewRows([])
+  }
+  /** Đóng mọi dòng nhập trước khi mở sửa dòng khác; dở dang thì hỏi một lần. false = người dùng giữ lại (không mất dữ liệu). */
   function cancelNew(): boolean {
-    for (const { ctl } of newRows) if (!ctl.current?.cancel()) return false
+    const n = dirtyCount()
+    if (n && !window.confirm(n > 1 ? `Bỏ ${n} dòng đang nhập dở?` : 'Bỏ các thay đổi chưa lưu?')) return false
+    setNewRows([])
     return true
   }
   /** Lưu lần lượt từng dòng nhập từ trên xuống; dừng ở dòng đầu tiên lỗi/thiếu thông tin (dòng đó hiện thông báo, các dòng đã lưu thì biến khỏi danh sách nhập). */
@@ -184,7 +210,7 @@ export default function InspectionPage() {
             <Button variant="primary" size="sm" disabled={inlineBusy || savingAll} onClick={() => (newRows.length > 1 ? void saveAll() : void newRows[0].ctl.current?.save())} data-testid="header-save">
               {inlineBusy || savingAll ? 'Đang lưu…' : newRows.length > 1 ? `Lưu tất cả (${newRows.length})` : 'Lưu dòng'}
             </Button>
-            <Button size="sm" disabled={inlineBusy || savingAll} onClick={() => void cancelNew()} data-testid="header-cancel">{newRows.length > 1 ? 'Hủy tất cả' : 'Hủy'}</Button>
+            <Button size="sm" disabled={inlineBusy || savingAll} onClick={askCancelNew} data-testid="header-cancel">{newRows.length > 1 ? 'Hủy tất cả' : 'Hủy'}</Button>
           </>
         )}
       </PageHeader>
@@ -203,8 +229,9 @@ export default function InspectionPage() {
           node: <InspectionInlineRow key={editingRow.id} row={editingRow} columnKeys={columns.map((c) => c.key)} lookups={lookups} controlsRef={editCtl} onCancel={() => setEditingId(null)}
             onSaved={(msg) => { toast.success(msg); setEditingId(null); void reload() }} />,
         } : undefined}
-        topRow={inline && newRows.map(({ key, seed, ctl, nextSeed }) => (
+        topRow={inline && newRows.map(({ key, seed, ctl, nextSeed, fill, queue }) => (
           <InspectionInlineRow key={key} seed={seed} columnKeys={columns.map((c) => c.key)} lookups={lookups} controlsRef={ctl} nextSeedRef={nextSeed} onBusy={newRows.length === 1 ? setInlineBusy : undefined}
+            fillRef={fill} fillQueue={queue} onPasteColumn={(col, values) => pasteColumn(key, col, values)}
             onAddRow={(from) => addRows(1, from)} onCancel={() => setNewRows((rs) => rs.filter((r) => r.key !== key))}
             // lưu xong thì dòng nhập đóng lại (đã hiện trong bảng), không tự mở dòng mới; muốn thêm thì bấm "Thêm dòng" / "+"
             onSaved={(msg) => { toast.success(msg); void reload(); setNewRows((rs) => rs.filter((r) => r.key !== key)) }} />
@@ -226,6 +253,11 @@ export default function InspectionPage() {
       {modal && (
         <InspectionFormModal row={modal.row} readOnly={!!modal.row && !canUpdate} lookups={lookups} onClose={() => setModal(null)}
           onSaved={(msg, keepOpen) => { if (!keepOpen) setModal(null); toast.success(msg); void reload() }} />
+      )}
+      {confirmCancel > 0 && (
+        <ConfirmDialog title={confirmCancel > 1 ? `Bỏ ${confirmCancel} dòng đang nhập dở?` : 'Bỏ dòng đang nhập dở?'} confirmLabel="Bỏ hết"
+          message="Dữ liệu đã gõ trong các dòng này chưa lưu và sẽ mất."
+          onConfirm={() => { setConfirmCancel(0); setNewRows([]) }} onCancel={() => setConfirmCancel(0)} />
       )}
       {deleting && (
         <ConfirmDialog title="Xóa dòng bảng kiểm?" busy={deleting.busy}

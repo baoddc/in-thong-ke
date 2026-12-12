@@ -4,7 +4,7 @@ import { lookupName, useShareDraft } from '../lib/presence'
 import type { LookupItem } from '../lib/useLookups'
 import { isBigKind, recall, searchFn } from '../lib/lookupSearch'
 import { findIdByName } from '../lib/lookupMatch'
-import { PASTE_FIELDS, splitCells } from '../lib/pasteCells'
+import { PASTE_FIELDS, splitCells, splitColumn } from '../lib/pasteCells'
 import { useInspectionForm, type InspectionForm, type InspectionIdKey } from '../lib/useInspectionForm'
 import LookupCombobox from './LookupCombobox'
 import DateInput from './ui/DateInput'
@@ -27,10 +27,22 @@ type Props = {
   seed?: InspectionForm // dòng thêm mới điền sẵn từ dòng trước
   onAddRow?: (seed: InspectionForm) => void // có: hiện nút "+" thêm một dòng nhập mới bên dưới, điền sẵn phiếu/ngày/công trình… của dòng này
   nextSeedRef?: MutableRefObject<(() => InspectionForm) | null> // trang lấy "dòng kế tiếp" của dòng này (nút Thêm dòng trên đầu trang)
+  onPasteColumn?: (col: string, values: string[]) => void // dán một cột nhiều dòng: trang trải xuống các dòng nhập
+  fillRef?: MutableRefObject<FillCell | null> // trang gọi để điền một ô của dòng này (từ dán cột)
+  fillQueue?: [string, string][] // ô cần điền ngay khi dòng vừa được tạo xong
 }
 
+export type FillCell = (col: string, value: string) => Promise<void>
+
+// Cột có thể điền từ dán cột: ô chọn danh mục (loại, khóa form) hoặc ô chữ.
+const FILL_SELECT: Record<string, readonly [string, InspectionIdKey]> = {
+  from: ['delivery_unit', 'deliveryUnitId'], to: ['receiving_unit', 'receivingUnitId'], etype: ['export_type', 'exportTypeId'],
+  product: ['product', 'productId'], unit: ['unit', 'unitId'], carrier: ['carrier', 'carrierId'],
+}
+const FILL_TEXT = { slip: 'slipNo', item: 'workItem', qty: 'quantity', weight: 'weight', note: 'note' } as const
+
 // Dòng nhập bảng kiểm mới ngay trên bảng (D-023) hoặc dòng đang sửa tại chỗ (D-030). Thêm mới: Số phiếu TK nhập trước; chưa có thì mọi ô khác bị khóa.
-export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCancel, controlsRef, onBusy, row, seed, onAddRow, nextSeedRef }: Props) {
+export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCancel, controlsRef, onBusy, row, seed, onAddRow, nextSeedRef, onPasteColumn, fillRef, fillQueue }: Props) {
   const { byKind, loading: lookupLoading, error: lookupError, reload } = lookups
   const dateRef = useRef<HTMLInputElement>(null)
   const tkCell = useRef<HTMLDivElement>(null)
@@ -70,7 +82,9 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
     ? findIdByName((await searchFn(kind)(name)).data ?? [], name)
     : findIdByName(byKind(kind), name)
   const onPasteCells = async (e: ClipboardEvent, start: number) => {
-    const parts = splitCells(e.clipboardData.getData('text/plain'))
+    const text = e.clipboardData.getData('text/plain')
+    if (onPasteColumn && splitColumn(text)) return // nhiều dòng, không tab: dán cột xuống các dòng (InlineEntryRow xử lý)
+    const parts = splitCells(text)
     if (!parts || locked) return // một ô: dán bình thường vào ô gõ
     e.preventDefault()
     const missing: string[] = []
@@ -84,6 +98,32 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
     setPasteTick((t) => t + 1)
     setPasteMsg(missing.length ? `Không thấy trong danh mục nên chưa điền: ${missing.join(', ')}` : '')
   }
+  // Dán cột: điền ô `col` của dòng này (bỏ qua khóa "chọn TK trước", vì cột TK có thể đang được dán cùng lúc).
+  const fill: FillCell = async (col, value) => {
+    const miss = () => setPasteMsg((m) => (m ? `${m}, ${value}` : `Không thấy trong danh mục nên chưa điền: ${value}`))
+    if (col === 'tk') {
+      const id = findIdByName((await searchFn('plan')(value)).data ?? [], value)
+      if (id === null) return miss()
+      f.tkProps.onChange([id])
+    } else if (col === 'ccode' || col === 'cname') {
+      const data = (await searchFn('construction')(value)).data ?? []
+      const t = value.toLowerCase()
+      const id = col === 'cname' ? findIdByName(data, value) : (data.find((c) => c.code?.trim().toLowerCase() === t)?.id ?? null)
+      if (id === null) return miss()
+      f.constructionProps(col === 'cname' ? 'name' : 'code').onChange([id])
+    } else if (col in FILL_SELECT) {
+      const [kind, key] = FILL_SELECT[col]
+      const id = await idByName(kind, value)
+      if (id === null) return miss()
+      set(key, id)
+    } else if (col in FILL_TEXT) set(FILL_TEXT[col as keyof typeof FILL_TEXT], value)
+    setPasteTick((t) => t + 1)
+  }
+  useEffect(() => {
+    if (fillRef) fillRef.current = fill
+    return () => { if (fillRef) fillRef.current = null }
+  })
+  useEffect(() => { fillQueue?.splice(0).forEach(([c, v]) => void fill(c, v)) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- chỉ khi dòng vừa tạo
   const pasteCell = (start: number, el: JSX.Element) => <div onPaste={(e) => void onPasteCells(e, start)}>{el}</div>
 
   const text = `${inputClass} ${inputSmClass}`
@@ -92,7 +132,7 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
       {...f.selectProps(key, id)} reload={reload} testId={`inline-${id}`} />
   )
   const construction = (field: 'code' | 'name') => (
-    <LookupCombobox key={`construction-${field}-${lookupLoading}-${consTick[field]}`} hideLabel disabled={locked} placeholder={hint || undefined} label={field === 'code' ? 'Mã công trình' : 'Tên công trình'}
+    <LookupCombobox key={`construction-${field}-${lookupLoading}-${consTick[field]}-${pasteTick}`} hideLabel disabled={locked} placeholder={hint || undefined} label={field === 'code' ? 'Mã công trình' : 'Tên công trình'}
       kind="construction" field={field} server known={known.construction} {...f.constructionProps(field)} reload={reload} testId={`inline-construction-${field}`} />
   )
   const plain = (label: string, value: string, onChange: (v: string) => void, id: string, numeric = false) => (
@@ -112,7 +152,7 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
     ),
     tk: (
       <div ref={tkCell}>
-        <LookupCombobox hideLabel label="Số phiếu thống kê (bắt buộc)" placeholder="Chọn số phiếu TK" kind="plan" allowAdd={false} server known={known.plan} {...f.tkProps} testId="inline-tk" />
+        <LookupCombobox key={`tk-${pasteTick}`} hideLabel label="Số phiếu thống kê (bắt buộc)" placeholder="Chọn số phiếu TK" kind="plan" allowAdd={false} server known={known.plan} {...f.tkProps} testId="inline-tk" />
       </div>
     ),
     order: readonly('Số lệnh VC', plan?.transport_order_no ?? '', 'ro-order-no'),
@@ -138,7 +178,7 @@ export default function InspectionInlineRow({ columnKeys, lookups, onSaved, onCa
   }
 
   return (
-    <InlineEntryRow testId={editing ? 'inspection-edit-row' : 'inspection-inline-row'} columnKeys={columnKeys} cells={cells} busy={f.busy} dirty={f.dirty} saveLabel="Lưu dòng" controlsRef={controlsRef} onBusy={onBusy} onFocusCell={setFocus}
+    <InlineEntryRow testId={editing ? 'inspection-edit-row' : 'inspection-inline-row'} columnKeys={columnKeys} cells={cells} busy={f.busy} dirty={f.dirty} saveLabel="Lưu dòng" controlsRef={controlsRef} onBusy={onBusy} onFocusCell={setFocus} onPasteColumn={onPasteColumn}
       cellTitle={(k) => (locked && k !== 'tk' && k !== 'actions' ? TK_FIRST : undefined)}
       extraActions={onAddRow && !editing && (
         <IconButton icon="plus" label="Thêm dòng bên dưới (giữ số phiếu, ngày, công trình… của dòng này)" disabled={f.busy} onClick={() => onAddRow(f.nextForm())} data-testid="inspection-inline-row-add" />

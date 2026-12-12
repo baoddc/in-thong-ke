@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { splitCells } from './pasteCells'
+import { splitCells, splitColumn } from './pasteCells'
+
+describe('splitColumn', () => {
+  it('một cột Excel (xuống dòng, không tab) → từng dòng; giữ chỗ ô trống ở giữa, cắt dòng trống cuối', () => {
+    expect(splitColumn('A\r\n\r\n B \r\n')).toEqual(['A', '', 'B'])
+  })
+  it('có tab (dán hàng ngang) hoặc chỉ một dòng → null', () => {
+    expect(splitColumn('A\tB\nC\tD')).toBeNull()
+    expect(splitColumn('A\r\n')).toBeNull()
+  })
+})
 
 describe('splitCells', () => {
   it('chép từ bảng trên web (Chrome lẫn xuống dòng và tab) → đúng 4 ô theo thứ tự', () => {

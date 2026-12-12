@@ -20,6 +20,17 @@ export const PLAN_PASTE_FIELDS = [
  * Chữ chép từ bảng → giá trị từng ô. Chrome ngăn ô bằng tab hoặc xuống dòng tùy ô (vd "CÔNG TRÌNH" xuống dòng "3 - Xuất ra công trình" tab "4 - …"),
  * Excel / Google Sheet ngăn bằng tab → tách theo cả hai, bỏ ô trống. Chỉ một ô → null (để dán như bình thường).
  */
+/**
+ * Dán một CỘT (chép từ Excel/Sheet: nhiều dòng, không có tab) → mỗi dòng là giá trị cho một dòng nhập, từ dòng đang dán xuống.
+ * Ô trống ở giữa giữ chỗ (dòng nhập đó bỏ qua); dòng trống ở cuối bị cắt. Có tab hoặc chỉ một dòng → null.
+ */
+export function splitColumn(text: string): string[] | null {
+  if (text.includes('\t')) return null
+  const lines = text.replace(/\r/g, '').split('\n').map((s) => s.trim())
+  while (lines.length && !lines[lines.length - 1]) lines.pop()
+  return lines.length > 1 ? lines : null
+}
+
 export function splitCells(text: string): string[] | null {
   const parts = text.replace(/\r/g, '').split(/[\t\n]/).map((s) => s.trim()).filter(Boolean)
   return parts.length > 1 ? parts : null

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -206,8 +206,8 @@ describe('InspectionPage', () => {
       // mở lại, gõ dở rồi "Hủy": hỏi xác nhận trước khi bỏ
       await userEvent.click(screen.getByTestId('add-inspection'))
       await pickTk()
-      vi.spyOn(window, 'confirm').mockReturnValue(true)
       await userEvent.click(screen.getByTestId('header-cancel'))
+      await userEvent.click(await screen.findByTestId('confirm-ok'))
       expect(screen.queryByTestId('inspection-inline-row')).toBeNull()
       expect(screen.queryByTestId('header-save')).toBeNull()
     })
@@ -224,6 +224,27 @@ describe('InspectionPage', () => {
         await userEvent.type(field('inline-quantity'), qty)
         await addBelow()
       }
+
+      it('"Hủy tất cả" khi nhiều dòng gõ dở: hiện MỘT hộp xác nhận (modal) rồi đóng hết; chọn Hủy thì giữ nguyên', async () => {
+        await firstRowThenAdd('2')
+        await userEvent.type(cell(1, 'inline-quantity'), '3')
+        await userEvent.click(screen.getByTestId('header-cancel'))
+        expect((await screen.findByTestId('confirm-dialog')).textContent).toContain('Bỏ 2 dòng đang nhập dở?')
+        await userEvent.click(screen.getByTestId('confirm-cancel'))
+        expect(screen.queryByTestId('confirm-dialog')).toBeNull()
+        expect(rows()).toHaveLength(2)
+        await userEvent.click(screen.getByTestId('header-cancel'))
+        await userEvent.click(await screen.findByTestId('confirm-ok'))
+        await waitFor(() => expect(screen.queryByTestId('inspection-inline-row')).toBeNull())
+      })
+
+      it('dán một cột nhiều dòng (không tab) vào ô Hạng mục: dòng này và các dòng bên dưới nhận lần lượt từng giá trị, thiếu dòng thì thêm', async () => {
+        await firstRowThenAdd('2')
+        expect(rows()).toHaveLength(2)
+        fireEvent.paste(cell(0, 'inline-work-item'), { clipboardData: { getData: () => 'HM A\r\nHM B\r\nHM C\r\n' } })
+        await waitFor(() => expect(rows()).toHaveLength(3))
+        await waitFor(() => expect([0, 1, 2].map((i) => cell(i, 'inline-work-item').value)).toEqual(['HM A', 'HM B', 'HM C']))
+      })
 
       it('"+" thêm dòng nhập mới bên dưới, điền sẵn số phiếu/ngày, trống mặt hàng/số lượng, nhảy tới ô Mặt hàng; header thành "Lưu tất cả (2)"', async () => {
         await firstRowThenAdd('2')
@@ -275,9 +296,8 @@ describe('InspectionPage', () => {
         expect(rows()).toHaveLength(1)
         expect(cell(0, 'inline-quantity').value).toBe('2') // dòng 1 còn nguyên
         await addBelow()
-        const ask = vi.spyOn(window, 'confirm').mockReturnValue(true)
         await userEvent.click(screen.getByTestId('header-cancel'))
-        expect(ask).toHaveBeenCalled() // dòng 1 đang gõ dở
+        await userEvent.click(await screen.findByTestId('confirm-ok')) // dòng 1 đang gõ dở → hỏi
         expect(screen.queryByTestId('inspection-inline-row')).toBeNull()
         expect(screen.queryByTestId('header-save')).toBeNull()
       })
