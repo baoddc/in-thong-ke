@@ -75,6 +75,21 @@ describe('PrintSheet', () => {
     expect(note.value).toBe('Cân lại tại kho')
     expect(screen.getByTestId('print-total-weight').textContent).toBe('933,48')
   })
+  it('khối lượng theo phiếu cân tự = tổng khối lượng + số kg trong ghi chú dòng tổng; gõ tay thì theo tay', async () => {
+    render(<PrintSheet plan={plan} rows={[row({ total_weight_kg: 363.24 })]} />)
+    const note = screen.getByTestId('print-total-note') as HTMLTextAreaElement
+    const kg = screen.getByTestId('print-scale-kg') as HTMLTextAreaElement
+    await userEvent.type(note, 'có 100kg là gỗ kê')
+    expect(kg.value).toBe('463,24')
+    await userEvent.type(note, ', 20,5 kg pallet')
+    expect(kg.value).toBe('483,74')
+    await userEvent.clear(kg)
+    await userEvent.type(kg, '470')
+    expect(kg.value).toBe('470') // gõ tay thắng số tự tính
+    await userEvent.clear(kg)
+    await userEvent.tab() // rời ô khi trống → về tự tính
+    expect(kg.value).toBe('483,74')
+  })
   it('có ghi chú → cột Ghi chú rộng 18% (cân đối, ghi chú dài không kéo dòng quá cao); không có → giữ 7%; tổng bề rộng 100%', () => {
     const widths = () => Array.from(screen.getByTestId('print-table').querySelectorAll('col')).map((c) => parseFloat((c as HTMLElement).style.width))
     render(<PrintSheet plan={plan} rows={[row({ note: null })]} />)

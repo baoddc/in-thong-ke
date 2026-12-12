@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { formatDate } from '../lib/format'
+import { formatDate, parseVnNumber } from '../lib/format'
 import { carrierList, countSlips, formatDateTime, formatFixed2, sumField } from '../lib/printSummary'
 import type { PlanRow } from '../types/plan'
 import type { InspectionRow } from '../types/inspection'
@@ -26,7 +26,10 @@ export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow
   const driver = (plan.driver?.name ?? '').toUpperCase()
   const hasNote = rows.some((r) => r.note?.trim())
   const [totalNote, setTotalNote] = useState('')
-  const [scaleKg, setScaleKg] = useState('')
+  const [scaleKg, setScaleKg] = useState<string | null>(null) // null: tự tính; có chữ (kể cả đang xóa dở): theo tay, rời ô mà trống thì về tự tính
+  // Khối lượng theo phiếu cân tự tính = tổng khối lượng phiếu + các số "…kg" trong ghi chú dòng tổng (vd "có 100kg là gỗ kê"). Ghi chú không có số kg → để trống.
+  const noteKg = [...totalNote.matchAll(/(\d+(?:[.,]\d+)*)\s*kg/gi)].map((m) => parseVnNumber(m[1])).filter((n): n is number => n !== null && !Number.isNaN(n))
+  const autoScaleKg = noteKg.length ? formatFixed2(sumField(rows, 'total_weight_kg') + noteKg.reduce((a, b) => a + b, 0)) : ''
   const baseW = hasNote ? WIDTHS_NOTE : WIDTHS
   const [widths, setWidths] = useState<number[]>(baseW)
   const [heights, setHeights] = useState<Record<string, number>>({})
@@ -127,7 +130,7 @@ export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow
             <td colSpan={8} className={`${cell} text-center text-[8pt] font-bold`}>KHỐI LƯỢNG THEO PHIẾU CÂN:</td>
             <td className={cell} /><td className={cell} />
             <td className={cell}>
-              <textarea rows={1} aria-label="Khối lượng theo phiếu cân (kg)" placeholder="kg" inputMode="decimal" value={scaleKg} onChange={(e) => { setScaleKg(e.target.value); grow(e.target) }} className={editable} data-testid="print-scale-kg" />
+              <textarea rows={1} aria-label="Khối lượng theo phiếu cân (kg)" placeholder="kg" inputMode="decimal" value={scaleKg ?? autoScaleKg} onBlur={() => { if (scaleKg === '') setScaleKg(null) }} onChange={(e) => { setScaleKg(e.target.value); grow(e.target) }} className={editable} data-testid="print-scale-kg" />
             </td>
             <td colSpan={2} className={cell} />
           </tr>
