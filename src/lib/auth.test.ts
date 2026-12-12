@@ -1,43 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { canEditRow, canUpdateRow, makeUsername, toLoginEmail, userActions, type Profile } from './auth'
+import { canUpdateRow, makeUsername, toLoginEmail, userActions, type Profile } from './auth'
 
-const H = 3_600_000
-const now = Date.parse('2026-10-30T12:00:00Z')
-const at = (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString()
 const user = { id: 'u1', role: 'user', is_active: true } satisfies Pick<Profile, 'id' | 'role' | 'is_active'>
 const admin = { id: 'a1', role: 'admin', is_active: true } satisfies Pick<Profile, 'id' | 'role' | 'is_active'>
-
-describe('canEditRow', () => {
-  it('admin luôn được, kể cả dòng cũ hoặc không có người tạo', () => {
-    expect(canEditRow(admin, 'u1', at(1000), now)).toBe(true)
-    expect(canEditRow(admin, null, null, now)).toBe(true)
-  })
-  it('người tạo: được khi < 24 giờ, đúng 24 giờ hoặc quá hạn thì không', () => {
-    expect(canEditRow(user, 'u1', at(1), now)).toBe(true)
-    expect(canEditRow(user, 'u1', at(23.99), now)).toBe(true)
-    expect(canEditRow(user, 'u1', at(24), now)).toBe(false)
-    expect(canEditRow(user, 'u1', at(25), now)).toBe(false)
-  })
-  it('người khác, created_by null, thiếu created_at, chưa đăng nhập, tài khoản khóa → không', () => {
-    expect(canEditRow(user, 'u2', at(1), now)).toBe(false)
-    expect(canEditRow(user, null, at(1), now)).toBe(false)
-    expect(canEditRow(user, 'u1', null, now)).toBe(false)
-    expect(canEditRow(null, 'u1', at(1), now)).toBe(false)
-    expect(canEditRow({ ...admin, is_active: false }, 'a1', at(1), now)).toBe(false)
-  })
-  it('nhận cả Date cho now', () => {
-    expect(canEditRow(user, 'u1', at(2), new Date(now))).toBe(true)
-  })
-  it('Chỉ xem (viewer): không sửa/xóa được gì, kể cả dòng do mình tạo còn trong 24 giờ', () => {
-    const viewer = { id: 'v1', role: 'viewer', is_active: true } satisfies Pick<Profile, 'id' | 'role' | 'is_active'>
-    expect(canEditRow(viewer, 'v1', at(1), now)).toBe(false)
-    expect(canUpdateRow(viewer)).toBe(false)
-  })
-  it('admin quản lý được tài khoản viewer như user; viewer không quản lý ai', () => {
-    expect(userActions(admin, { id: 'v1', role: 'viewer' }).resetPassword).toBe(true)
-    expect(userActions({ id: 'v1', role: 'viewer' }, { id: 'u1', role: 'user' }).edit).toBe(false)
-  })
-})
 
 describe('canUpdateRow (bỏ khóa phiếu)', () => {
   it('mọi tài khoản đang hoạt động (user, admin, root) sửa được mọi phiếu/dòng, không cần là người tạo', () => {
@@ -49,14 +14,6 @@ describe('canUpdateRow (bỏ khóa phiếu)', () => {
     expect(canUpdateRow({ role: 'viewer', is_active: true })).toBe(false)
     expect(canUpdateRow({ ...user, is_active: false })).toBe(false)
     expect(canUpdateRow(null)).toBe(false)
-  })
-})
-
-describe('canEditRow - root', () => {
-  it('root coi như admin: sửa được mọi dòng; root bị khóa thì không', () => {
-    const root = { id: 'r1', role: 'root', is_active: true } satisfies Pick<Profile, 'id' | 'role' | 'is_active'>
-    expect(canEditRow(root, 'u1', at(1000), now)).toBe(true)
-    expect(canEditRow({ ...root, is_active: false }, 'r1', at(1), now)).toBe(false)
   })
 })
 

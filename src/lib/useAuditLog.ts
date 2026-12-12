@@ -24,11 +24,11 @@ export function collectLookupIds(rows: AuditRow[]): number[] {
 }
 
 export type AuditActor = { id: string; label: string }
-/** Tài khoản admin/root cho dropdown "Người thao tác" (root đọc được mọi profile). Lỗi → danh sách rỗng. */
+/** Mọi tài khoản cho dropdown "Người thao tác" (root đọc được mọi profile). Lỗi → danh sách rỗng. */
 export function useAuditActors(): AuditActor[] {
   const [actors, setActors] = useState<AuditActor[]>([])
   useEffect(() => {
-    void supabase.from('profiles').select('id, full_name, username, role').in('role', ['admin', 'root']).order('full_name')
+    void supabase.from('profiles').select('id, full_name, username, role').order('full_name')
       .then(({ data }) => setActors((data ?? []).map((p) => ({ id: p.id, label: `${p.full_name} (${p.username})` }))))
   }, [])
   return actors

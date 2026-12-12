@@ -298,13 +298,12 @@ describe('PlansPage', () => {
     expect(navigateSpy).not.toHaveBeenCalled()
   })
 
-  it('user không phải người tạo: Xóa bị khóa kèm giải thích, nhưng Sửa được (không còn khóa phiếu) — có nút Lưu', async () => {
+  it('user không phải người tạo, quá 24 giờ: vẫn Xóa và Sửa được (không còn khóa)', async () => {
     Object.assign(me, { id: 'u2', role: 'user' })
     Object.assign(plan, { created_by: 'u1', created_at: '2026-10-01T00:00:00Z' })
     renderPage()
     const del = (await screen.findByTestId('delete-TK0001')) as HTMLButtonElement
-    expect(del.disabled).toBe(true)
-    expect(del.title).toContain('Chỉ người tạo trong 24 giờ hoặc admin được xóa')
+    expect(del.disabled).toBe(false)
     expect(screen.queryByTestId('request-edit-TK0001')).toBeNull()
     await userEvent.click(screen.getByTestId('edit-TK0001'))
     expect(screen.queryByTestId('readonly-note')).toBeNull()

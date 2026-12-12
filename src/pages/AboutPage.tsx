@@ -88,7 +88,7 @@ const GROUPS: FeatureGroup[] = [
         icon: 'shield', color: 'bg-rose-50 text-rose-700', title: 'Phân quyền & an toàn',
         points: [
           '3 vai trò: Admin / Người dùng / Chỉ xem (xem bảng bên dưới).',
-          'Mọi tài khoản (trừ Chỉ xem) được sửa mọi phiếu/dòng; xóa chỉ người tạo trong 24 giờ hoặc admin.',
+          'Mọi tài khoản (trừ Chỉ xem) được sửa và xóa mọi phiếu/dòng, kể cả của người khác.',
           'Dữ liệu được bảo vệ ở tầng cơ sở dữ liệu (RLS); mọi thao tác ghi lại người tạo và người sửa lần cuối.',
         ],
       },
@@ -127,9 +127,7 @@ const ROLES = ['Admin', 'Người dùng', 'Chỉ xem'] as const
 const PERMISSIONS: { label: string; cells: [Cell, Cell, Cell] }[] = [
   { label: 'Xem dữ liệu, báo cáo, in thống kê', cells: [true, true, true] },
   { label: 'Nhập phiếu, bảng kiểm', cells: [true, true, false] },
-  { label: 'Sửa phiếu, dòng bảng kiểm', cells: [true, true, false] },
-  { label: 'Xóa trong 24 giờ', cells: [true, 'Của mình', false] },
-  { label: 'Xóa sau 24 giờ', cells: [true, false, false] },
+  { label: 'Sửa, xóa phiếu và dòng bảng kiểm (kể cả của người khác)', cells: [true, true, false] },
   { label: 'Quản lý tài khoản', cells: ['Người dùng, Chỉ xem', false, false] },
   { label: 'Đồng bộ lại Google Sheet', cells: [true, false, false] },
 ]

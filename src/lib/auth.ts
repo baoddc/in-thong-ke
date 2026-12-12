@@ -47,9 +47,7 @@ export function makeUsername(fullName: string): string {
   return words.length ? `${last}.${words.map((w) => w[0]).join('')}` : last
 }
 
-export const EDIT_WINDOW_HOURS = 24
-export const EDIT_DENIED_HINT = 'Tài khoản Chỉ xem không được sửa'
-export const DELETE_DENIED_HINT = 'Chỉ người tạo trong 24 giờ hoặc admin được xóa'
+export const EDIT_DENIED_HINT = 'Tài khoản Chỉ xem không được sửa/xóa'
 export const NO_PERMISSION_MSG = `Bạn không có quyền thực hiện thao tác này. ${EDIT_DENIED_HINT}.`
 
 export const MIN_PASSWORD = 6 // mức thấp nhất của Supabase Auth
@@ -69,25 +67,8 @@ export function toLoginEmail(input: string): string {
 }
 
 /**
- * Được sửa/xóa phiếu hoặc dòng bảng kiểm không (D-013): admin luôn được; người tạo chỉ trong vòng
- * dưới 24 giờ kể từ lúc tạo (đúng 24 giờ là hết hạn). Chỉ để ẩn/khóa nút — quyền thật do RLS quyết định.
- */
-export function canEditRow(
-  profile: Pick<Profile, 'id' | 'role' | 'is_active'> | null | undefined,
-  createdBy: string | null | undefined,
-  createdAt: string | null | undefined,
-  now: number | Date = Date.now(),
-): boolean {
-  if (!profile?.is_active || isViewerRole(profile.role)) return false
-  if (isAdminRole(profile.role)) return true
-  if (!createdBy || !createdAt || createdBy !== profile.id) return false
-  const age = Number(now) - Date.parse(createdAt)
-  return age < EDIT_WINDOW_HOURS * 3_600_000
-}
-
-/**
- * Được SỬA không: mọi tài khoản đang hoạt động trừ "Chỉ xem" sửa được mọi phiếu/dòng (không còn khóa 24 giờ).
- * Xóa vẫn dùng canEditRow. Chỉ để ẩn/khóa nút — quyền thật do RLS quyết định.
+ * Được SỬA/XÓA không: mọi tài khoản đang hoạt động trừ "Chỉ xem" sửa/xóa được mọi phiếu/dòng, kể cả của người khác.
+ * Chỉ để ẩn/khóa nút — quyền thật do RLS quyết định.
  */
 export function canUpdateRow(profile: Pick<Profile, 'role' | 'is_active'> | null | undefined): boolean {
   return !!profile?.is_active && !isViewerRole(profile.role)

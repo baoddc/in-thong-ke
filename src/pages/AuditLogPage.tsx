@@ -21,6 +21,7 @@ const ACTION: Record<string, { label: string; cls: string }> = {
   insert: { label: 'Thêm', cls: 'bg-blue-100 text-blue-900' },
   restore: { label: 'Khôi phục', cls: 'bg-purple-100 text-purple-900' },
 }
+const ROLE_LABEL: Record<string, string> = { root: 'Root', admin: 'Admin', user: 'Người dùng', viewer: 'Chỉ xem' }
 const RESTORABLE_ACTION = new Set(['update', 'delete', 'archive'])
 const RESTORABLE_TABLE = new Set(['transport_plans', 'inspection_details', 'lookup_items'])
 const RESTORE_HINT: Record<string, string> = {
@@ -114,7 +115,7 @@ export default function AuditLogPage() {
 
   const columns: Column<AuditRow>[] = [
     { key: 'at', header: 'Thời gian', nowrap: true, render: (r) => formatFull(r.at) },
-    { key: 'actor', header: 'Người', render: (r) => <>{r.actor_name} <span className={`${PILL} ${r.actor_role === 'root' ? 'bg-amber-400 text-slate-900' : 'bg-stone-200 text-stone-800'}`}>{r.actor_role === 'root' ? 'Root' : 'Admin'}</span></> },
+    { key: 'actor', header: 'Người', render: (r) => <>{r.actor_name} <span className={`${PILL} ${r.actor_role === 'root' ? 'bg-amber-400 text-slate-900' : 'bg-stone-200 text-stone-800'}`}>{ROLE_LABEL[r.actor_role] ?? r.actor_role}</span></> },
     { key: 'action', header: 'Hành động', render: (r) => { const a = ACTION[r.action]; return <span className={`${PILL} ${a?.cls ?? 'bg-stone-200 text-stone-800'}`}>{a?.label ?? r.action}</span> } },
     { key: 'table', header: 'Đối tượng', nowrap: true, render: (r) => TABLE[r.table_name] ?? r.table_name },
     { key: 'label', header: 'Bản ghi', render: (r) => <span className="font-medium">{r.label ?? (r.row_id ? `#${r.row_id}` : '')}</span> },
@@ -128,7 +129,7 @@ export default function AuditLogPage() {
 
   return (
     <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
-      <PageHeader title="Lịch sử thao tác" description="Nhật ký sửa, duyệt sửa, xóa của admin — chỉ root xem được" />
+      <PageHeader title="Lịch sử thao tác" description="Nhật ký thêm, sửa, xóa của mọi tài khoản — chỉ root xem được" />
       <div className="grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-3 lg:grid-cols-5" role="search" aria-label="Bộ lọc nhật ký">
         <label className="min-w-0 text-sm font-medium">Từ ngày<Input type="date" value={filters.from} onChange={(e) => set('from')(e.target.value)} data-testid="filter-from" /></label>
         <label className="min-w-0 text-sm font-medium">Đến ngày<Input type="date" value={filters.to} onChange={(e) => set('to')(e.target.value)} data-testid="filter-to" /></label>

@@ -23,7 +23,7 @@ import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { useToast } from '../components/ui/Toast'
-import { DELETE_DENIED_HINT, EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
+import { EDIT_DENIED_HINT, canUpdateRow, isViewerRole } from '../lib/auth'
 import CopyButton from '../components/ui/CopyButton'
 import { useProfile } from '../lib/useProfile'
 import { pushToSheet } from '../lib/sheetSync'
@@ -49,8 +49,6 @@ export default function InspectionPage() {
   const toast = useToast()
   const { profile } = useProfile()
   const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm, không sửa
-  const canEdit = (r: InspectionRow) => canEditRow(profile, r.created_by, r.created_at) // xóa (khi không bị khóa)
-  const canDelete = (r: InspectionRow) => canEdit(r)
   const canUpdate = canUpdateRow(profile) // mọi tài khoản trừ Chỉ xem sửa được mọi phiếu/dòng
   const list = useListPage<InspectionRow>(CFG, fetchRows, 'inspection_details')
   const { p, update, reload } = list
@@ -132,7 +130,7 @@ export default function InspectionPage() {
         return (
           <span className="inline-flex items-center gap-0.5">
             <IconButton icon="edit" label={canUpdate ? 'Sửa dòng' : `Xem dòng (${EDIT_DENIED_HINT})`} onClick={() => openRow(r)} data-testid={`edit-${r.id}`} />
-            <IconButton icon="trash" tone="danger" label={canDelete(r) ? 'Xóa dòng' : `Không xóa được: ${DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
+            <IconButton icon="trash" tone="danger" label={canUpdate ? 'Xóa dòng' : `Không xóa được: ${EDIT_DENIED_HINT}`} disabled={!canUpdate}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ row: r, busy: false })} data-testid={`delete-${r.id}`} />
           </span>
         )

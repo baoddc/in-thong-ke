@@ -201,3 +201,12 @@ Project riêng `in-thong-ke` (ref `sybzvaybffgkgiyvevsp`, ap-southeast-1), tạo
 ## D-0xx — Bản in: NV xuất kho (10/12/2026) — thay quy tắc "NV xuất VT đầu tiên"
 - In **NV xuất hàng của Bảng kiểm** (dòng đầu tiên có tên, đúng cột chủ thấy ở Bảng kiểm); không dòng nào có thì in họ tên **người tạo dòng bảng kiểm đầu tiên** của phiếu (RPC `plan_first_creator`, security definer vì user thường không đọc được `profiles` người khác).
 - Không lấy trực tiếp từ phiếu nhập (Nhập phiếu) nữa. Lưu ý: ô NV xuất ở Bảng kiểm tự điền người theo phiếu nhập, nên khi chưa chọn khác thì tên vẫn trùng phiếu nhập.
+
+## D-0xx — Ai cũng xóa được phiếu/dòng của người khác (12/12/2026) — thay quy tắc xóa 24 giờ của D-013
+- Mọi tài khoản đang hoạt động, trừ **Chỉ xem**, XÓA được mọi phiếu thống kê và dòng bảng kiểm (RLS `transport_plans_delete`, `inspection_details_delete` dùng `is_active_user()`). Bỏ `canEditRow` ở giao diện.
+- Rủi ro đã nêu với chủ: xóa phiếu xóa luôn các dòng bảng kiểm của phiếu; chỉ khôi phục được từ nhật ký thao tác (admin).
+
+## D-0xx — Nhật ký ghi mọi tài khoản và cả thêm mới (12/12/2026) — mở rộng D-031
+- `audit_actor` không còn giới hạn admin/root: mọi tài khoản đang hoạt động (kể cả tạo sau này) đều được ghi; thêm trigger **thêm mới** cho phiếu, dòng bảng kiểm, danh mục (hành động 'insert', changes = cả dòng). Sửa/xóa/lưu trữ như cũ.
+- Vẫn: chỉ root xem; không ai sửa/xóa nhật ký qua API; SQL Editor/import/đồng bộ Sheet (không có người đăng nhập) không ghi. Không ghi đăng nhập, xem, in/tải PDF.
+- Hệ quả: nhật ký phình nhanh hơn (mỗi lần nhập/sửa dòng đều ghi); chưa có dọn nhật ký cũ.

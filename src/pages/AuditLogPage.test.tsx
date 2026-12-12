@@ -79,7 +79,7 @@ describe('AuditLogPage (T-085)', () => {
     await screen.findByRole('option', { name: 'Quản Trị (quantri)' })
     await userEvent.selectOptions(screen.getByTestId('filter-actor'), 'Quản Trị (quantri)')
     await waitFor(() => expect(h.calls).toContainEqual(['eq', 'actor_id', 'a1']))
-    expect(h.calls).toContainEqual(['in', 'role', ['admin', 'root']])
+    expect(h.calls).not.toContainEqual(['in', 'role', ['admin', 'root']])
     expect(h.calls).toContainEqual(['eq', 'action', 'delete'])
   })
 

@@ -25,7 +25,7 @@ import Icon, { type IconName } from '../components/ui/Icon'
 import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { useToast } from '../components/ui/Toast'
-import { DELETE_DENIED_HINT, EDIT_DENIED_HINT, canEditRow, canUpdateRow, isViewerRole } from '../lib/auth'
+import { EDIT_DENIED_HINT, canUpdateRow, isViewerRole } from '../lib/auth'
 import CopyButton from '../components/ui/CopyButton'
 import { useProfile } from '../lib/useProfile'
 import { pushToSheet } from '../lib/sheetSync'
@@ -72,8 +72,6 @@ export default function PlansPage() {
   const stats = useMonthStats()
   const { profile } = useProfile()
   const viewer = isViewerRole(profile?.role) // Chỉ xem: không thêm, không sửa
-  const canEdit = (r: PlanRow) => canEditRow(profile, r.created_by, r.created_at) // xóa (khi không bị khóa)
-  const canDelete = (r: PlanRow) => canEdit(r)
   const canUpdate = canUpdateRow(profile) // mọi tài khoản trừ Chỉ xem sửa được mọi phiếu/dòng
   const list = useListPage<PlanRow>(CFG, fetchPlans, 'transport_plans')
   const { p, update, reload } = list
@@ -159,7 +157,7 @@ export default function PlansPage() {
             <Link to={`/in-thong-ke?tk=${encodeURIComponent(r.tk_number)}`} className={iconButtonClass()} aria-label={`In phiếu ${r.tk_number}`} title={`In phiếu ${r.tk_number}`} data-testid={`print-${r.tk_number}`}>
               <Icon name="print" size={18} />
             </Link>
-            <IconButton icon="trash" tone="danger" label={canDelete(r) ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${DELETE_DENIED_HINT}`} disabled={!canDelete(r)}
+            <IconButton icon="trash" tone="danger" label={canUpdate ? `Xóa phiếu ${r.tk_number}` : `Không xóa được: ${EDIT_DENIED_HINT}`} disabled={!canUpdate}
               className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent" onClick={() => setDeleting({ plan: r, busy: false })} data-testid={`delete-${r.tk_number}`} />
           </span>
         )

@@ -145,7 +145,7 @@
     <a href="#c4"><span class="num">4</span><span><span class="t">Sửa, xóa, in, chép số phiếu</span><br><span class="d">Sửa ngay trên bảng như Google Sheets</span></span></a>
     <a href="#c5"><span class="num">5</span><span><span class="t">Bảng kiểm chi tiết</span><br><span class="d">Nhập từng mặt hàng theo số phiếu TK</span></span></a>
     <a href="#c6"><span class="num">6</span><span><span class="t">Tìm kiếm và lọc</span><br><span class="d">Tìm nhanh, lọc theo ngày, sắp xếp</span></span></a>
-    <a href="#c7"><span class="num">7</span><span><span class="t">Ai được sửa, ai được xóa</span><br><span class="d">Không khóa theo thời gian; xóa theo quy tắc 24 giờ</span></span></a>
+    <a href="#c7"><span class="num">7</span><span><span class="t">Ai được sửa, ai được xóa</span><br><span class="d">Không khóa theo thời gian; ai cũng sửa/xóa được (trừ Chỉ xem)</span></span></a>
     <a href="#c8"><span class="num">8</span><span><span class="t">In thống kê</span><br><span class="d">Xem trước, kéo giãn cột và dòng, in A4</span></span></a>
     <a href="#c9"><span class="num">9</span><span><span class="t">Báo cáo</span><br><span class="d">Khối lượng theo tháng, nhóm hàng, dự án</span></span></a>
     <a href="#c10"><span class="num">10</span><span><span class="t">Danh mục</span><br><span class="d">Xe, tài xế, NV xuất, công trình, mặt hàng…</span></span></a>
@@ -232,8 +232,7 @@
     <tr><td>Xem dữ liệu, báo cáo, in thống kê</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
     <tr><td>Nhập phiếu, bảng kiểm</td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
     <tr><td>Sửa phiếu, dòng bảng kiểm</td><td class="c no">—</td><td class="c yes">✓ mọi phiếu, mọi lúc</td><td class="c yes">✓</td></tr>
-    <tr><td>Xóa trong 24 giờ</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓ mọi lúc</td></tr>
-    <tr><td>Xóa sau 24 giờ</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Xóa phiếu, dòng bảng kiểm (kể cả của người khác)</td><td class="c no">—</td><td class="c yes">✓ mọi lúc</td><td class="c yes">✓</td></tr>
     <tr><td>Danh mục</td><td class="c no">—</td><td class="c yes">Thêm, sửa, xóa</td><td class="c yes">Thêm, sửa, xóa</td></tr>
     <tr><td>Quản lý tài khoản</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
     <tr><td>Đồng bộ lại Google Sheet</td><td class="c no">—</td><td class="c no">—</td><td class="c">chỉ <code>bao.lt</code></td></tr>
@@ -378,7 +377,7 @@
       <h3>Ai được sửa / xóa</h3>
       <ul>
         <li><b>Sửa:</b> mọi tài khoản Người dùng và Admin sửa được <b>mọi phiếu, mọi lúc</b> — không cần là người tạo, không còn khóa 24 giờ.</li>
-        <li><b>Xóa:</b> người tạo trong <b>24 giờ</b> kể từ lúc tạo; Admin xóa mọi phiếu, mọi lúc.</li>
+        <li><b>Xóa:</b> mọi tài khoản Người dùng và Admin xóa được <b>mọi phiếu, mọi lúc</b>, kể cả của người khác. Xóa xong không hoàn tác ở màn hình này — cân nhắc trước khi xóa.</li>
         <li>Tài khoản <b>Chỉ xem</b>: không sửa, không xóa.</li>
         <li>Rê chuột lên nút bị mờ để xem lý do không bấm được.</li>
       </ul>
@@ -453,8 +452,7 @@
   <table>
     <thead><tr><th>Thao tác</th><th class="c">Chỉ xem</th><th class="c">Người dùng</th><th class="c">Admin</th></tr></thead>
     <tr><td><b>Sửa</b> phiếu, dòng bảng kiểm</td><td class="c no">—</td><td class="c yes">✓ mọi phiếu, mọi lúc</td><td class="c yes">✓</td></tr>
-    <tr><td><b>Xóa</b> trong 24 giờ kể từ lúc tạo</td><td class="c no">—</td><td class="c">Của mình</td><td class="c yes">✓</td></tr>
-    <tr><td><b>Xóa</b> sau 24 giờ</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td><b>Xóa</b> (kể cả của người khác)</td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
   </table>
   <div class="box note"><span class="h">Không còn khóa</span>Không còn nút “Yêu cầu sửa”, và <b>không còn thanh vàng / thanh đỏ</b> nhắc điền đủ thông tin. Phiếu hoặc dòng còn thiếu thông tin vẫn được giữ nguyên, <b>không bị khóa thao tác</b> và không bị xóa; bạn bổ sung lúc nào cũng được.</div>
 </section>
@@ -653,7 +651,7 @@
   <table>
     <thead><tr><th style="width:38%">Tình huống</th><th>Cách xử lý</th></tr></thead>
     <tr><td>Không thấy phiếu / dòng cần tìm</td><td>Kiểm tra ô <b>Từ ngày / Đến ngày</b> và ô Tìm nhanh — bấm <span class="btn">Xóa bộ lọc</span> để xem tất cả.</td></tr>
-    <tr><td>Không bấm được Xóa (nút mờ)</td><td>Chỉ người tạo trong 24 giờ hoặc Admin được xóa. Sửa thì ai cũng sửa được. </td></tr>
+    <tr><td>Không bấm được Xóa (nút mờ)</td><td>Tài khoản của bạn là <b>Chỉ xem</b> (không sửa, không xóa được). Nhờ Admin đổi vai trò.</td></tr>
     <tr><td>Không thấy nút Thêm phiếu / Thêm dòng</td><td>Tài khoản của bạn là <b>Chỉ xem</b>. Nhờ Admin đổi sang Người dùng nếu cần nhập.</td></tr>
     <tr><td>Số liệu Báo cáo khác số bạn nhớ</td><td>Báo cáo lấy từ Bảng kiểm theo ngày xuất, làm tròn đến tấn. Kiểm tra lại năm / tháng / khoảng ngày đang chọn.</td></tr>
     <tr><td>Bị báo “Tài khoản đã đăng nhập ở nơi khác”</td><td>Có người vừa đăng nhập cùng tài khoản ở máy khác (mỗi tài khoản chỉ dùng một máy). Nếu không phải bạn thì <b>đổi mật khẩu ngay</b> (biểu tượng chìa khóa cạnh tên bạn ở menu, chương 1).</td></tr>

@@ -28,10 +28,10 @@ describe('Trang Giới thiệu', () => {
     expect(screen.getByTestId('workflow-link').getAttribute('href')).toBe('/luong-cong-viec')
   })
 
-  it('bảng phân quyền có 7 thao tác × 3 vai trò (không nhắc root) và phím tắt dạng kbd', () => {
+  it('bảng phân quyền có 5 thao tác × 3 vai trò (không nhắc root) và phím tắt dạng kbd', () => {
     renderPage()
     const roles = screen.getByTestId('about-roles')
-    expect(within(roles).getAllByTestId('role-row')).toHaveLength(7)
+    expect(within(roles).getAllByTestId('role-row')).toHaveLength(5)
     for (const r of ['Admin', 'Người dùng', 'Chỉ xem']) expect(within(roles).getByRole('columnheader', { name: r })).toBeTruthy()
     expect(screen.getByTestId('about-page').textContent).not.toMatch(/root/i)
     const keys = Array.from(screen.getByTestId('about-shortcuts').querySelectorAll('kbd')).map((k) => k.textContent)
