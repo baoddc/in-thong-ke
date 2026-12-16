@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { formatDate, parseVnNumber } from '../lib/format'
 import { carrierList, countSlips, formatDateTime, formatFixed2, sumField } from '../lib/printSummary'
 import type { PlanRow } from '../types/plan'
@@ -19,6 +19,13 @@ const nearBottom = (e: ReactPointerEvent<HTMLElement>) => Math.abs(e.currentTarg
 // Tay nắm kéo cột: chỉ có trên màn hình, không in. Kéo dòng: chuột ở sát mép dưới dòng, ở bất kỳ ô nào.
 const colGrip = 'absolute right-0 top-0 z-10 h-full w-1.5 translate-x-1/2 cursor-col-resize touch-none hover:bg-blue-400/60 print:hidden'
 const editable = 'block w-full resize-none overflow-hidden whitespace-pre-wrap break-words leading-snug bg-amber-50 border border-dashed border-amber-400 rounded-sm px-0.5 text-center font-bold outline-none focus:bg-amber-100 placeholder:font-normal placeholder:text-amber-700/60 print:bg-transparent print:border-0 print:placeholder-transparent'
+
+// Ngày lập = giờ hiện tại, chạy theo từng giây; bản in / PDF chụp đúng lúc bấm nên ra ngày giờ in. Tách riêng để chỉ ô này vẽ lại mỗi giây.
+function Now() {
+  const [now, setNow] = useState(() => new Date().toISOString())
+  useEffect(() => { const t = setInterval(() => setNow(new Date().toISOString()), 1000); return () => clearInterval(t) }, [])
+  return <b data-testid="print-created">{formatDateTime(now)}</b>
+}
 
 // Bản in "Thống kê bàn giao phiếu xuất kho" theo mẫu mau-phieu-in.pdf (A4 đứng, vùng in 194mm).
 export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow; rows: InspectionRow[]; creator?: string }) {
@@ -74,7 +81,7 @@ export default function PrintSheet({ plan, rows, creator = '' }: { plan: PlanRow
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 mb-2 text-[8pt]">
         <div>
-          {info('Ngày lập:', formatDateTime(plan.created_at), 'print-created')}
+          <p>Ngày lập: <Now /></p>
           {info('Số xe:', plan.vehicle?.name ?? '', 'print-vehicle')}
           {info('Số lệnh VC:', plan.transport_order_no ?? '', 'print-order')}
         </div>

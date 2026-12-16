@@ -39,7 +39,7 @@ describe('PrintPage', () => {
     expect(screen.getByTestId('print-tk').textContent).toBe('TK2026/10-471')
     expect(screen.getByTestId('print-total-qty').textContent).toBe('93,00')
     expect(screen.getByTestId('print-total-weight').textContent).toBe('22.520,10')
-    expect(screen.getByTestId('print-created').textContent).toBe('28/10/2026 21:16:09')
+    expect(screen.getByTestId('print-created').textContent).toMatch(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/) // ngày giờ in (hiện tại), không phải ngày tạo phiếu
     expect(screen.getByTestId('print-driver').textContent).toBe('PHẠM MINH LUÂN')
     expect(screen.getByTestId('print-shipper').textContent).toBe('LÊ VĂN CHIÊU')
     expect(screen.getByTestId('print-slips').textContent).toBe('3')
